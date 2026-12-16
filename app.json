@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon-1024.png",
     "scheme": "digitaldance",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.emmiilijja.digitaldance",
@@ -27,7 +26,6 @@
         "foregroundImage": "./assets/images/android-icon-foreground-new.png",
         "monochromeImage": "./assets/images/android-icon-monochrome-new.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
@@ -78,7 +76,9 @@
       "expo-notifications",
       "expo-font",
       "expo-video",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
