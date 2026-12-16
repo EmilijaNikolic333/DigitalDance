@@ -8,7 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
-  type ViewToken,
+  type ListViewToken,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -84,7 +84,7 @@ export default function FeedScreen() {
     }
   }, [activeTab, recommendedLoaded, loadRecommended]);
 
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     if (viewableItems.length > 0) {
       setActiveId(viewableItems[0].item.id);
     }

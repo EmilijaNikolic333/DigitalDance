@@ -12,6 +12,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -55,7 +56,7 @@ export function VideoCommentsSheet({
 }: VideoCommentsSheetProps) {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ThreadedComment>>(null);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Only set when this sheet is opened from a /user/[id] profile screen - lets us avoid

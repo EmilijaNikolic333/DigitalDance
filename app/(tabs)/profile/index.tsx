@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
 import { Avatar } from "@/components/avatar";
@@ -89,7 +89,7 @@ export default function ProfileScreen() {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const previousRoleRef = useRef<string | null>(null);
   const hasLoadedRef = useRef(false);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [tabsSectionY, setTabsSectionY] = useState(0);
   const { isVideoReposted, isEventReposted } = useRepostContext();
   const { isVideoSaved, isEventSaved } = useSavedContext();
