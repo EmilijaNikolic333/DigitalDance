@@ -345,12 +345,12 @@ const TEXT_SHADOW = {
 const styles = StyleSheet.create({
   container: { width: "100%", backgroundColor: "#000" },
   playOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
   },
   heartBurst: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
   },

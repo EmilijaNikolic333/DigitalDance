@@ -100,7 +100,7 @@ function createStyles(p: Palette) {
       justifyContent: "center",
       overflow: "hidden",
     },
-    coverImage: { ...StyleSheet.absoluteFillObject },
+    coverImage: { ...StyleSheet.absoluteFill },
     info: { flex: 1, justifyContent: "center", gap: 3 },
     title: { fontSize: 14, fontWeight: "700", color: p.text },
     metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },

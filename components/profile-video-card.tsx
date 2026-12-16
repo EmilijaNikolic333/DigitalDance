@@ -177,7 +177,7 @@ function createStyles(p: Palette) {
       alignItems: "center",
       justifyContent: "center",
     },
-    coverImage: { ...StyleSheet.absoluteFillObject },
+    coverImage: { ...StyleSheet.absoluteFill },
     coverPlayBadge: {
       width: 40,
       height: 40,

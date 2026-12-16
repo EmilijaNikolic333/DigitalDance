@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   },
   songChipTap: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   songChipText: { color: "#fff", fontSize: 12, fontWeight: "700", flexShrink: 1 },
-  countdownOverlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  countdownOverlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   countdownText: { color: "#fff", fontSize: 96, fontWeight: "800", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 12 },
   elapsedRow: {
     position: "absolute",
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#D0342C",
   },
   songPickerOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "flex-end",
   },
