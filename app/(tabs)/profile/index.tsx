@@ -97,8 +97,12 @@ export default function ProfileScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
 
   // Deep-linked from a "rate reminder" notification - jump straight to where the rating UI is,
-  // and scroll down to it too (it's well below the profile header/bio).
-  useEffect(() => {
+  // and scroll down to it too (it's well below the profile header/bio). Applied when the
+  // params change (React's "adjust state when a prop changes" pattern).
+  const paramsKey = `${tabParam}|${eventsSubTabParam}|${applicationsSubTabParam}`;
+  const [appliedParamsKey, setAppliedParamsKey] = useState<string | null>(null);
+  if (paramsKey !== appliedParamsKey) {
+    setAppliedParamsKey(paramsKey);
     if (tabParam === "events" || tabParam === "applications" || tabParam === "videos" || tabParam === "saved" || tabParam === "reposted") {
       setActiveTab(tabParam);
     }
@@ -108,7 +112,7 @@ export default function ProfileScreen() {
     if (applicationsSubTabParam === "done" || applicationsSubTabParam === "events") {
       setApplicationsSubTab(applicationsSubTabParam);
     }
-  }, [tabParam, eventsSubTabParam, applicationsSubTabParam]);
+  }
 
   useEffect(() => {
     if ((tabParam || eventsSubTabParam || applicationsSubTabParam) && tabsSectionY > 0) {

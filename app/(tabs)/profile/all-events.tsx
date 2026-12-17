@@ -18,9 +18,13 @@ export default function AllEventsScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
+  // "Now" is captured when the list loads (on every focus), so render stays pure.
+  const [now, setNow] = useState(() => Date.now());
+
   const load = useCallback(() => {
     if (!hasLoadedRef.current) setLoading(true);
     getOwnEvents().then(({ data, error: loadError }) => {
+      setNow(Date.now());
       setEvents(data);
       setError(loadError ?? null);
       setLoading(false);
@@ -55,7 +59,7 @@ export default function AllEventsScreen() {
         ) : (
           <View style={styles.list}>
             {events
-              .filter((event) => new Date(event.event_date).getTime() >= Date.now())
+              .filter((event) => new Date(event.event_date).getTime() >= now)
               .map((event) => (
                 <ProfileEventCard
                   key={event.id}

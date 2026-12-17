@@ -62,8 +62,8 @@ export default function EditProfileScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
+  // `loading` starts true for the first load; retry turns it back on in retryLoadProfile.
   const loadProfile = useCallback(() => {
-    setLoading(true);
     getOwnProfile().then(({ data: profile, error: fetchError }) => {
       if (profile) {
         setUserId(profile.id);
@@ -88,6 +88,11 @@ export default function EditProfileScreen() {
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
+
+  const retryLoadProfile = () => {
+    setLoading(true);
+    loadProfile();
+  };
 
   const toggleDanceStyle = (style: string) => {
     setDanceStyles((current) =>
@@ -228,7 +233,7 @@ export default function EditProfileScreen() {
       <LinearGradient colors={palette.gradient} style={styles.background}>
         <View style={styles.centered}>
           <Text style={styles.error}>Couldn&apos;t load your profile. Check your connection.</Text>
-          <Pressable style={styles.saveButton} onPress={loadProfile}>
+          <Pressable style={styles.saveButton} onPress={retryLoadProfile}>
             <Text style={styles.saveButtonText}>Try again</Text>
           </Pressable>
         </View>

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
@@ -20,8 +20,9 @@ function formatEventDate(iso: string) {
 
 export default function SearchScreen() {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResults | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [lastResults, setLastResults] = useState<SearchResults | null>(null);
+  // The search input the current results belong to; while it differs, a search is pending.
+  const [resultsFor, setResultsFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [focused, setFocused] = useState(false);
@@ -29,7 +30,6 @@ export default function SearchScreen() {
   const [danceStyle, setDanceStyle] = useState<string | null>(null);
   const [city, setCity] = useState("");
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
@@ -58,31 +58,32 @@ export default function SearchScreen() {
     clearSearchHistory().then(() => setHistory([]));
   };
 
+  const trimmedQuery = query.trim();
+  const trimmedCity = city.trim();
+  const hasSearchInput = !!trimmedQuery || !!trimmedCity || !!danceStyle || !!experienceLevel;
+  const searchKey = JSON.stringify([trimmedQuery, trimmedCity, danceStyle, experienceLevel]);
+  const results = hasSearchInput ? lastResults : null;
+  const loading = hasSearchInput && resultsFor !== searchKey;
+
   useEffect(() => {
-    const trimmed = query.trim();
-    const trimmedCity = city.trim();
+    if (!hasSearchInput) return;
     const filters: SearchFilters = { danceStyle, city: trimmedCity || null, experienceLevel };
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-
-    if (!trimmed && !trimmedCity && !danceStyle && !experienceLevel) {
-      setResults(null);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    debounceRef.current = setTimeout(() => {
-      search(trimmed, filters).then(({ data, error: searchError }) => {
-        setResults(data);
+    let cancelled = false;
+    const timeout = setTimeout(() => {
+      search(trimmedQuery, filters).then(({ data, error: searchError }) => {
+        // Ignore a slow response for input the user has already changed.
+        if (cancelled) return;
+        setLastResults(data);
         setError(searchError ?? null);
-        setLoading(false);
+        setResultsFor(searchKey);
       });
     }, 300);
 
     return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      cancelled = true;
+      clearTimeout(timeout);
     };
-  }, [query, danceStyle, city, experienceLevel]);
+  }, [hasSearchInput, searchKey, trimmedQuery, trimmedCity, danceStyle, experienceLevel]);
 
   const hasResults = !!results && (results.dancers.length > 0 || results.organizers.length > 0 || results.events.length > 0);
   const hasActiveSearch = !!query.trim() || activeFilterCount > 0;

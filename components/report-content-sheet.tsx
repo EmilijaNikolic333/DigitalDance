@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -32,12 +32,16 @@ export function ReportContentSheet({ visible, onClose, videos, events }: ReportC
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    if (!visible) return;
-    setSelected(null);
-    setReason("");
-    setSubmitted(false);
-  }, [visible]);
+  // Start fresh each time the sheet opens (React's "adjust state when a prop changes" pattern).
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setSelected(null);
+      setReason("");
+      setSubmitted(false);
+    }
+  }
 
   const handleSubmit = async () => {
     if (!selected) return;

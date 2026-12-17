@@ -23,7 +23,8 @@ import { useTheme } from "@/contexts/theme-context";
 import { DANCE_STYLES } from "@/lib/profile-options";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
-import { type Song, searchSongs } from "@/services/music";
+import { useSongSearch } from "@/hooks/use-song-search";
+import type { Song } from "@/services/music";
 import {
   deleteVideo,
   getVideoById,
@@ -57,13 +58,13 @@ export default function EditVideoScreen() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [thumbnailUri, setThumbnailUri] = useState<string | null>(null);
   const [frameCandidates, setFrameCandidates] = useState<{ time: number; uri: string }[]>([]);
-  const [generatingFrames, setGeneratingFrames] = useState(false);
+  // Frames are being generated until they are ready for the loaded video.
+  const [framesReadyFor, setFramesReadyFor] = useState<string | null>(null);
+  const generatingFrames = !!videoUrl && framesReadyFor !== videoUrl;
   const [caption, setCaption] = useState("");
   const [style, setStyle] = useState<string | null>(null);
-  const [songQuery, setSongQuery] = useState("");
-  const [songResults, setSongResults] = useState<Song[]>([]);
+  const { songQuery, setSongQuery, songResults, searching, resetSongSearch } = useSongSearch();
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
-  const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,27 +92,12 @@ export default function EditVideoScreen() {
     });
   }, [id]);
 
-  useEffect(() => {
-    if (!songQuery.trim()) {
-      setSongResults([]);
-      return;
-    }
-    setSearching(true);
-    const timeout = setTimeout(() => {
-      searchSongs(songQuery)
-        .then(setSongResults)
-        .finally(() => setSearching(false));
-    }, 400);
-    return () => clearTimeout(timeout);
-  }, [songQuery]);
-
   // Generate frame candidates spread evenly across the video's whole length so the
   // user can choose a new cover straight from their own footage, same as when posting.
   useEffect(() => {
     if (!videoUrl) return;
 
     let cancelled = false;
-    setGeneratingFrames(true);
 
     getVideoDurationSeconds(videoUrl).then(async (duration) => {
       if (cancelled) return;
@@ -133,7 +119,7 @@ export default function EditVideoScreen() {
         .filter((frame): frame is { time: number; uri: string } => frame !== null);
 
       setFrameCandidates(frames);
-      setGeneratingFrames(false);
+      setFramesReadyFor(videoUrl);
     });
 
     return () => {
@@ -368,8 +354,7 @@ export default function EditVideoScreen() {
                   style={styles.songResultRow}
                   onPress={() => {
                     setSelectedSong(song);
-                    setSongQuery("");
-                    setSongResults([]);
+                    resetSongSearch();
                   }}
                 >
                   <Image source={{ uri: song.artworkUrl }} style={styles.songArtwork} />

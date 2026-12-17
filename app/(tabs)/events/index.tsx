@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Calendar, type DateData } from "react-native-calendars";
 import MapView, { Marker, type Region } from "react-native-maps";
@@ -95,11 +95,11 @@ export default function EventsListScreen() {
     setRecommendedLoaded(true);
   }, []);
 
-  useEffect(() => {
-    if (eventsTab === "recommended" && !recommendedLoaded) {
-      loadRecommended(false);
-    }
-  }, [eventsTab, recommendedLoaded, loadRecommended]);
+  // Recommendations load the first time their tab is opened.
+  const selectEventsTab = (tab: "all" | "recommended") => {
+    setEventsTab(tab);
+    if (tab === "recommended" && !recommendedLoaded) loadRecommended(false);
+  };
 
   const eventsWithLocation = events.filter((e) => e.location_lat !== null && e.location_lng !== null);
 
@@ -245,12 +245,12 @@ export default function EventsListScreen() {
         </View>
 
         <View style={styles.tabRow}>
-          <Pressable style={[styles.tab, eventsTab === "all" && styles.tabActive]} onPress={() => setEventsTab("all")}>
+          <Pressable style={[styles.tab, eventsTab === "all" && styles.tabActive]} onPress={() => selectEventsTab("all")}>
             <Text style={[styles.tabText, eventsTab === "all" && styles.tabTextActive]}>The Stage</Text>
           </Pressable>
           <Pressable
             style={[styles.tab, eventsTab === "recommended" && styles.tabActive]}
-            onPress={() => setEventsTab("recommended")}
+            onPress={() => selectEventsTab("recommended")}
           >
             <Text style={[styles.tabText, eventsTab === "recommended" && styles.tabTextActive]}>Your Rhythm</Text>
           </Pressable>

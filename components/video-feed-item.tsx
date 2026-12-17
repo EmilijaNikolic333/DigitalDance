@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEvent } from "expo";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useVideoPlayer, type VideoPlayer, VideoView } from "expo-video";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -26,6 +26,11 @@ interface VideoFeedItemProps {
   active: boolean;
   /** Opens the comments sheet as soon as this item mounts - e.g. arriving from a "new comment" notification. */
   initialShowComments?: boolean;
+}
+
+/** Players are imperative native objects; their props are set from effects through this helper. */
+function setPlayerMuted(player: VideoPlayer, muted: boolean) {
+  player.muted = muted;
 }
 
 function formatTime(seconds: number) {
@@ -53,8 +58,8 @@ export function VideoFeedItem({ video, height, active, initialShowComments }: Vi
 
   const lastTapRef = useRef(0);
   const tapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const heartScale = useRef(new Animated.Value(0)).current;
-  const heartOpacity = useRef(new Animated.Value(0)).current;
+  const [heartScale] = useState(() => new Animated.Value(0));
+  const [heartOpacity] = useState(() => new Animated.Value(0));
 
   const hasSong = !!video.song_preview_url;
 
@@ -90,13 +95,20 @@ export function VideoFeedItem({ video, height, active, initialShowComments }: Vi
     bufferedPosition: player.bufferedPosition,
   });
 
+  // Counts as a fresh view every time this video becomes the active/visible one
+  // again (scroll away and back), not just the first time it's ever seen. The shown
+  // number is bumped during render (React's "adjust state when a prop changes"
+  // pattern); the server count is bumped in the effect below.
+  const [wasActive, setWasActive] = useState(false);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setDisplayedViews((v) => v + 1);
+  }
+
   useEffect(() => {
     if (active) {
       player.play();
       if (hasSong) songPlayer.play();
-      // Counts as a fresh view every time this video becomes the active/visible one
-      // again (scroll away and back), not just the first time it's ever seen.
-      setDisplayedViews((v) => v + 1);
       incrementViewCount(video.id);
     } else {
       player.pause();
@@ -114,15 +126,13 @@ export function VideoFeedItem({ video, height, active, initialShowComments }: Vi
     }
   };
 
-  const toggleMute = () => {
-    if (hasSong) {
-      songPlayer.muted = !songPlayer.muted;
-      setMuted(songPlayer.muted);
-    } else {
-      player.muted = !player.muted;
-      setMuted(player.muted);
-    }
-  };
+  // `muted` is the source of truth; it's pushed to whichever player carries the sound
+  // (the song, or the video's own audio when there's no song).
+  useEffect(() => {
+    setPlayerMuted(hasSong ? songPlayer : player, muted);
+  }, [muted, hasSong, player, songPlayer]);
+
+  const toggleMute = () => setMuted((m) => !m);
 
   const handleToggleLike = async () => {
     const nextLiked = !liked;

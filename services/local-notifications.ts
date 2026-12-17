@@ -1,4 +1,5 @@
 import * as Notifications from "expo-notifications";
+import { AndroidImportance } from "expo-notifications";
 import { Platform } from "react-native";
 
 Notifications.setNotificationHandler({
@@ -16,7 +17,7 @@ export async function requestNotificationPermissions(): Promise<boolean> {
     // Android 8+ ignores per-notification sound outside of this channel setting.
     await Notifications.setNotificationChannelAsync("default", {
       name: "default",
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
       sound: "default",
     });
   }

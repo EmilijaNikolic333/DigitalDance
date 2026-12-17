@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useFocusEffect, useIsFocused } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -22,6 +22,8 @@ import {
 import { type FeedVideo, getFeedVideos, getRecommendedFeedVideos } from "@/services/videos";
 
 type FeedTab = "spotlight" | "recommended";
+
+const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 80 };
 type RecommendedVideo = FeedVideo & { reason: string };
 
 export default function FeedScreen() {
@@ -78,19 +80,19 @@ export default function FeedScreen() {
     setRecommendedLoaded(true);
   }, []);
 
-  useEffect(() => {
-    if (activeTab === "recommended" && !recommendedLoaded) {
-      loadRecommended(false);
-    }
-  }, [activeTab, recommendedLoaded, loadRecommended]);
+  // Recommendations load the first time their tab is opened.
+  const selectTab = (tab: FeedTab) => {
+    setActiveTab(tab);
+    if (tab === "recommended" && !recommendedLoaded) loadRecommended(false);
+  };
 
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+  // Stable across renders: FlatList doesn't allow changing onViewableItemsChanged on the fly.
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     if (viewableItems.length > 0) {
       setActiveId(viewableItems[0].item.id);
     }
-  }).current;
+  }, []);
 
-  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 80 }).current;
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { darkMode } = useTheme();
@@ -102,10 +104,10 @@ export default function FeedScreen() {
         style={styles.headerLogo}
         contentFit="contain"
       />
-      <Pressable style={styles.labelLeft} onPress={() => setActiveTab("spotlight")} hitSlop={8}>
+      <Pressable style={styles.labelLeft} onPress={() => selectTab("spotlight")} hitSlop={8}>
         <Text style={[styles.tabText, activeTab === "spotlight" && styles.tabTextActive]}>Spotlight</Text>
       </Pressable>
-      <Pressable style={styles.labelRight} onPress={() => setActiveTab("recommended")} hitSlop={8}>
+      <Pressable style={styles.labelRight} onPress={() => selectTab("recommended")} hitSlop={8}>
         <Text style={[styles.tabText, activeTab === "recommended" && styles.tabTextActive]}>Your Rhythm</Text>
       </Pressable>
     </View>
@@ -185,7 +187,7 @@ export default function FeedScreen() {
           decelerationRate="fast"
           getItemLayout={(_, index) => ({ length: containerHeight, offset: containerHeight * index, index })}
           onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
+          viewabilityConfig={VIEWABILITY_CONFIG}
         />
       ) : null}
       {header}

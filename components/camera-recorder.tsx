@@ -16,7 +16,8 @@ import {
   View,
 } from "react-native";
 
-import { type Song, searchSongs } from "@/services/music";
+import { useSongSearch } from "@/hooks/use-song-search";
+import type { Song } from "@/services/music";
 
 interface CameraRecorderProps {
   visible: boolean;
@@ -35,7 +36,7 @@ function formatTime(seconds: number) {
 }
 
 /** Full-screen recording UI that replaces the OS camera app so a chosen song can play
- * (out loud, picked up by the mic) and an optional start countdown can run before
+ * out loud while recording and an optional start countdown can run before
  * recordAsync actually begins - lets a dancer get into position and start in rhythm. */
 export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderProps) {
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
@@ -47,9 +48,7 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
   const [elapsed, setElapsed] = useState(0);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [showSongPicker, setShowSongPicker] = useState(false);
-  const [songQuery, setSongQuery] = useState("");
-  const [songResults, setSongResults] = useState<Song[]>([]);
-  const [searching, setSearching] = useState(false);
+  const { songQuery, setSongQuery, songResults, searching, resetSongSearch } = useSongSearch();
 
   const cameraRef = useRef<CameraView>(null);
   const discardRef = useRef(false);
@@ -68,29 +67,6 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     // change would loop, since requesting updates the object itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
-
-  // An empty query shows no results; derived here instead of clearing state in the effect.
-  const hasSongQuery = !!songQuery.trim();
-  const visibleSongResults = hasSongQuery ? songResults : [];
-
-  useEffect(() => {
-    const query = songQuery.trim();
-    if (!query) return;
-    let cancelled = false;
-    const timeout = setTimeout(() => {
-      setSearching(true);
-      searchSongs(query)
-        .then((results) => {
-          // Ignore a slow response for a query the user has already changed.
-          if (!cancelled) setSongResults(results);
-        })
-        .finally(() => setSearching(false));
-    }, 400);
-    return () => {
-      cancelled = true;
-      clearTimeout(timeout);
-    };
-  }, [songQuery]);
 
   const cleanupTimers = () => {
     if (countdownTimerRef.current) {
@@ -112,8 +88,7 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     setElapsed(0);
     setSelectedSong(null);
     setShowSongPicker(false);
-    setSongQuery("");
-    setSongResults([]);
+    resetSongSearch();
     songPlayer.pause();
   };
 
@@ -312,20 +287,19 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
                 placeholderTextColor="rgba(255,255,255,0.5)"
                 autoFocus
               />
-              {searching && hasSongQuery ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} /> : null}
+              {searching ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} /> : null}
               <ScrollView
                 style={styles.songResultsScroll}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
-                {visibleSongResults.map((song) => (
+                {songResults.map((song) => (
                   <Pressable
                     key={song.id}
                     style={styles.songResultRow}
                     onPress={() => {
                       setSelectedSong(song);
-                      setSongQuery("");
-                      setSongResults([]);
+                      resetSongSearch();
                       setShowSongPicker(false);
                     }}
                   >

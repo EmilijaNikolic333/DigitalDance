@@ -29,6 +29,9 @@ export default function AllApplicationsScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
+  // "Now" is captured when the list loads (on every focus), so render stays pure.
+  const [now, setNow] = useState(() => Date.now());
+
   const load = useCallback(() => {
     if (!hasLoadedRef.current) setLoading(true);
     Promise.all([getMyApplications(), getMyGivenRatings(), getMyReceivedRatings()]).then(
@@ -41,6 +44,7 @@ export default function AllApplicationsScreen() {
         hasLoadedRef.current = true;
 
         const now = Date.now();
+        setNow(now);
         const organizerIds = [
           ...new Set(
             data
@@ -67,7 +71,7 @@ export default function AllApplicationsScreen() {
     }, [load])
   );
 
-  const isDone = (a: MyApplication) => !!a.event && new Date(a.event.event_date).getTime() < Date.now();
+  const isDone = (a: MyApplication) => !!a.event && new Date(a.event.event_date).getTime() < now;
   const filtered = applications.filter((a) => (subTab === "done" ? isDone(a) : !isDone(a)));
 
   return (
@@ -99,7 +103,7 @@ export default function AllApplicationsScreen() {
         ) : (
           <View style={styles.list}>
             {filtered.map((application) => {
-              const eventIsPast = application.event ? new Date(application.event.event_date).getTime() < Date.now() : false;
+              const eventIsPast = application.event ? new Date(application.event.event_date).getTime() < now : false;
               const canRateOrganizer = application.status === "accepted" && application.event && eventIsPast;
               const alreadyRated =
                 canRateOrganizer && application.event

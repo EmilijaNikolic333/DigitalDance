@@ -26,11 +26,19 @@ export function ShareToSheet({ visible, onClose, videoId, eventId }: ShareToShee
   const [sendingToId, setSendingToId] = useState<string | null>(null);
   const [sentToId, setSentToId] = useState<string | null>(null);
 
+  // Reset when the sheet opens (React's "adjust state when a prop changes" pattern).
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setSentToId(null);
+      setLoading(true);
+    }
+  }
+
   useEffect(() => {
     if (!visible) return;
 
-    setSentToId(null);
-    setLoading(true);
     getConversations().then(({ data, error }) => {
       setConversations(data);
       setLoadError(error ?? null);

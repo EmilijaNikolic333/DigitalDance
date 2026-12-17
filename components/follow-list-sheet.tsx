@@ -25,10 +25,17 @@ export function FollowListSheet({ userId, mode, visible, onClose }: FollowListSh
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Show the spinner again whenever the sheet opens (React's "adjust state when a prop changes" pattern).
+  const openKey = visible ? `${mode}:${userId}` : null;
+  const [prevOpenKey, setPrevOpenKey] = useState(openKey);
+  if (openKey !== prevOpenKey) {
+    setPrevOpenKey(openKey);
+    if (openKey) setLoading(true);
+  }
+
   useEffect(() => {
     if (!visible) return;
 
-    setLoading(true);
     const load = mode === "followers" ? getFollowers(userId) : getFollowing(userId);
     load.then(({ data, error }) => {
       setUsers(data);

@@ -21,10 +21,14 @@ export default function AllDoneEventsScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
+  // "Now" is captured when the list loads (on every focus), so render stays pure.
+  const [now, setNow] = useState(() => Date.now());
+
   const load = useCallback(() => {
     if (!hasLoadedRef.current) setLoading(true);
     Promise.all([getOwnEvents(), getMyGivenRatings(), getMyReceivedRatings()]).then(
       ([{ data, error: loadError }, given, received]) => {
+        setNow(Date.now());
         setEvents(data);
         setGivenRatings(given);
         setReceivedRatings(received);
@@ -41,7 +45,7 @@ export default function AllDoneEventsScreen() {
     }, [load])
   );
 
-  const doneEvents = events.filter((event) => new Date(event.event_date).getTime() < Date.now());
+  const doneEvents = events.filter((event) => new Date(event.event_date).getTime() < now);
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>

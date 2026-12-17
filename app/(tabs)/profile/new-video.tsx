@@ -24,7 +24,8 @@ import { useTheme } from "@/contexts/theme-context";
 import { DANCE_STYLES } from "@/lib/profile-options";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
-import { type Song, searchSongs } from "@/services/music";
+import { useSongSearch } from "@/hooks/use-song-search";
+import type { Song } from "@/services/music";
 import { createVideo, uploadVideoFile, uploadVideoThumbnail } from "@/services/videos";
 
 /** Resolves with the video's duration in seconds, or null if it can't be determined in time. */
@@ -50,13 +51,13 @@ export default function NewVideoScreen() {
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [thumbnailUri, setThumbnailUri] = useState<string | null>(null);
   const [frameCandidates, setFrameCandidates] = useState<{ time: number; uri: string }[]>([]);
-  const [generatingFrames, setGeneratingFrames] = useState(false);
+  // Frames are being generated until they are ready for the current video.
+  const [framesReadyFor, setFramesReadyFor] = useState<string | null>(null);
+  const generatingFrames = !!videoUri && framesReadyFor !== videoUri;
   const [caption, setCaption] = useState("");
   const [style, setStyle] = useState<string | null>(null);
-  const [songQuery, setSongQuery] = useState("");
-  const [songResults, setSongResults] = useState<Song[]>([]);
+  const { songQuery, setSongQuery, songResults, searching, resetSongSearch } = useSongSearch();
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
-  const [searching, setSearching] = useState(false);
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCamera, setShowCamera] = useState(false);
@@ -64,31 +65,12 @@ export default function NewVideoScreen() {
   const { palette, darkMode } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
-  useEffect(() => {
-    if (!songQuery.trim()) {
-      setSongResults([]);
-      return;
-    }
-    setSearching(true);
-    const timeout = setTimeout(() => {
-      searchSongs(songQuery)
-        .then(setSongResults)
-        .finally(() => setSearching(false));
-    }, 400);
-    return () => clearTimeout(timeout);
-  }, [songQuery]);
-
   // Once a video is picked, generate frame candidates spread evenly across its
   // whole length so the user can choose a cover straight from their own footage.
   useEffect(() => {
-    if (!videoUri) {
-      setFrameCandidates([]);
-      setThumbnailUri(null);
-      return;
-    }
+    if (!videoUri) return;
 
     let cancelled = false;
-    setGeneratingFrames(true);
 
     getVideoDurationSeconds(videoUri).then(async (duration) => {
       if (cancelled) return;
@@ -110,7 +92,7 @@ export default function NewVideoScreen() {
         .filter((frame): frame is { time: number; uri: string } => frame !== null);
 
       setFrameCandidates(frames);
-      setGeneratingFrames(false);
+      setFramesReadyFor(videoUri);
     });
 
     return () => {
@@ -136,6 +118,13 @@ export default function NewVideoScreen() {
       setFrameCandidates((current) => [{ time: -1, uri }, ...current]);
       setThumbnailUri(uri);
     }
+  };
+
+  /** Back to the "pick a video" step: drop the video and its cover choices. */
+  const clearVideo = () => {
+    setVideoUri(null);
+    setFrameCandidates([]);
+    setThumbnailUri(null);
   };
 
   const recordWithCamera = () => {
@@ -273,7 +262,7 @@ export default function NewVideoScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
         <ScrollView contentContainerStyle={styles.detailsContainer} keyboardShouldPersistTaps="handled">
-          <Pressable onPress={() => setVideoUri(null)} style={styles.closeButton} hitSlop={12}>
+          <Pressable onPress={clearVideo} style={styles.closeButton} hitSlop={12}>
             <Ionicons name="close" size={26} color={palette.text} />
           </Pressable>
 
@@ -372,8 +361,7 @@ export default function NewVideoScreen() {
                   style={styles.songResultRow}
                   onPress={() => {
                     setSelectedSong(song);
-                    setSongQuery("");
-                    setSongResults([]);
+                    resetSongSearch();
                   }}
                 >
                   <Image source={{ uri: song.artworkUrl }} style={styles.songArtwork} />

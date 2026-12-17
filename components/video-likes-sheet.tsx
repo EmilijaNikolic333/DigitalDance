@@ -34,10 +34,17 @@ export function VideoLikesSheet({ videoId, visible, onClose }: VideoLikesSheetPr
     supabase.auth.getSession().then(({ data }) => setCurrentUserId(data.session?.user?.id ?? null));
   }, []);
 
+  // Show the spinner again whenever the sheet opens (React's "adjust state when a prop changes" pattern).
+  const openKey = visible ? videoId : null;
+  const [prevOpenKey, setPrevOpenKey] = useState(openKey);
+  if (openKey !== prevOpenKey) {
+    setPrevOpenKey(openKey);
+    if (openKey) setLoading(true);
+  }
+
   useEffect(() => {
     if (!visible) return;
 
-    setLoading(true);
     getLikers(videoId).then(({ data, error }) => {
       setLikers(data);
       setLoadError(error ?? null);
