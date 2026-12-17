@@ -30,6 +30,7 @@ import { DARK_MAP_STYLE } from "@/lib/map-style";
 import { DANCE_STYLES } from "@/lib/profile-options";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 import {
   deleteEvent,
   getEventById,
@@ -484,7 +485,7 @@ export default function EditEventScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={styles.formContainer} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.formContainer, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
           <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
             <Ionicons name="close" size={26} color={palette.text} />
           </Pressable>

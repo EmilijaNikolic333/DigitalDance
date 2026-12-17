@@ -9,6 +9,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { getModerationPreview, type ModerationPreview, type ReportContentType } from "@/services/reports";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
@@ -56,7 +57,7 @@ export default function ModeratePreviewScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, WEB_PAGE_CONTENT]}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>

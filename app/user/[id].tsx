@@ -361,15 +361,15 @@ export default function UserProfileScreen() {
                 {videos.length === 0 ? (
                   <Text style={styles.emptyTabText}>No videos yet.</Text>
                 ) : (
-                  videos.map((video) => (
-                    <ProfileVideoCard
+                  <DesktopColumn desktop={desktop} style={styles.desktopGrid}>{videos.map((video) => (
+                    <ProfileVideoCard gridItem={desktop}
                       key={video.id}
                       video={video}
                       onPress={() => router.push({ pathname: "/watch", params: { url: video.video_url, videoId: video.id } })}
                       showSaveButton
                       showRepostButton
                     />
-                  ))
+                  ))}</DesktopColumn>
                 )}
               </View>
             ) : null}
@@ -420,8 +420,8 @@ export default function UserProfileScreen() {
                   repostedVideos.length === 0 ? (
                     <Text style={styles.emptyTabText}>Hasn&apos;t reposted any videos yet.</Text>
                   ) : (
-                    repostedVideos.map((video) => (
-                      <ProfileVideoCard
+                    <DesktopColumn desktop={desktop} style={styles.desktopGrid}>{repostedVideos.map((video) => (
+                      <ProfileVideoCard gridItem={desktop}
                         key={video.id}
                         video={video}
                         onPress={() => router.push({ pathname: "/watch", params: { url: video.video_url, videoId: video.id } })}
@@ -431,7 +431,7 @@ export default function UserProfileScreen() {
                         showSaveButton
                         showRepostButton
                       />
-                    ))
+                    ))}</DesktopColumn>
                   )
                 ) : repostedEvents.length === 0 ? (
                   <Text style={styles.emptyTabText}>Hasn&apos;t reposted any events yet.</Text>
@@ -638,15 +638,13 @@ function createStyles(p: Palette) {
       paddingVertical: 32,
     },
     desktopSidebar: {
-      width: 380,
+      width: 360,
       alignItems: "center",
-      backgroundColor: p.card,
-      borderRadius: 24,
-      padding: 24,
       paddingTop: 56,
       position: "sticky" as "relative",
-      top: 24,
+      top: 0,
     },
+    desktopGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, width: "100%" },
     desktopMain: { flex: 1, minWidth: 0, alignItems: "center" },
     desktopTagRow: { justifyContent: "flex-start", marginTop: 0 },
   });

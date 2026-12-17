@@ -18,13 +18,16 @@ import {
 } from "react-native";
 
 import { Avatar } from "@/components/avatar";
+import { DesktopColumn } from "@/components/desktop-column";
 import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import type { ExperienceLevel } from "@/lib/database.types";
 import { isValidWebsite, LIMITS } from "@/lib/field-limits";
 import { DANCE_STYLES, EXPERIENCE_LEVELS } from "@/lib/profile-options";
 import type { Palette } from "@/lib/theme";
 import { changePassword } from "@/services/auth";
 import { getOwnProfile, updateOwnProfile, uploadAvatar } from "@/services/profiles";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 
 export default function EditProfileScreen() {
@@ -60,6 +63,8 @@ export default function EditProfileScreen() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  // Website, wide window: picture and basics on the left, the rest on the right.
+  const desktop = useIsDesktop();
 
   // `loading` starts true for the first load; retry turns it back on in retryLoadProfile.
   const loadProfile = useCallback(() => {
@@ -244,14 +249,28 @@ export default function EditProfileScreen() {
     );
   }
 
+  const passwordCard = (
+    <Pressable style={styles.passwordCard} onPress={() => setShowPasswordModal(true)}>
+      <Ionicons name="lock-closed-outline" size={18} color={palette.text} />
+      <Text style={styles.passwordCardText}>Change password</Text>
+      <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
+    </Pressable>
+  );
+
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={desktop ? styles.desktopPage : [styles.scrollContent, WEB_PAGE_CONTENT]}
+          keyboardShouldPersistTaps="handled"
+        >
           <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
             <Ionicons name="close" size={26} color={palette.text} />
           </Pressable>
 
+          {desktop ? <Text style={styles.desktopTitle}>Edit profile</Text> : null}
+          <DesktopColumn desktop={desktop} style={styles.desktopRow}>
+          <DesktopColumn desktop={desktop} style={styles.desktopSide}>
           <Text style={styles.label}>Profile picture</Text>
           <Pressable style={styles.avatarWrapper} onPress={pickImage}>
             <Avatar url={localImageUri ?? avatarUrl} size={110} />
@@ -275,6 +294,10 @@ export default function EditProfileScreen() {
             </Pressable>
           </View>
 
+          {desktop ? passwordCard : null}
+          </DesktopColumn>
+
+          <DesktopColumn desktop={desktop} style={styles.desktopMain}>
           {isDancer ? (
             <>
               <Field
@@ -358,17 +381,15 @@ export default function EditProfileScreen() {
             </>
           ) : null}
 
-          <Pressable style={styles.passwordCard} onPress={() => setShowPasswordModal(true)}>
-            <Ionicons name="lock-closed-outline" size={18} color={palette.text} />
-            <Text style={styles.passwordCardText}>Change password</Text>
-            <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
-          </Pressable>
+          {desktop ? null : passwordCard}
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           <Pressable style={styles.saveButton} onPress={handleSave} disabled={saving}>
             {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveButtonText}>Save changes</Text>}
           </Pressable>
+          </DesktopColumn>
+          </DesktopColumn>
         </ScrollView>
       </LinearGradient>
 
@@ -483,6 +504,12 @@ function createStyles(p: Palette) {
     background: { flex: 1 },
     centered: { flex: 1, justifyContent: "center", alignItems: "center" },
     scrollContent: { flexGrow: 1, alignItems: "center", padding: 28, paddingTop: 60, paddingBottom: 60 },
+    // Website desktop layout (see useIsDesktop); never used on phones.
+    desktopPage: { width: "100%", maxWidth: 1100, alignSelf: "center", paddingHorizontal: 32, paddingVertical: 32 },
+    desktopTitle: { fontSize: 32, fontWeight: "800", color: p.text, marginBottom: 20, marginLeft: 56 },
+    desktopRow: { flexDirection: "row", alignItems: "flex-start", gap: 48 },
+    desktopSide: { width: 340, alignItems: "center" },
+    desktopMain: { flex: 1, minWidth: 0, alignItems: "center" },
     closeButton: { position: "absolute", top: 16, right: 16 },
     label: { fontSize: 14, fontWeight: "700", color: p.text, alignSelf: "flex-start", marginBottom: 8 },
     avatarWrapper: { position: "relative", marginBottom: 8 },

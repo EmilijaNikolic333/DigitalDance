@@ -10,6 +10,7 @@ import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { getMyAppliedEventIds } from "@/services/applications";
 import { getRepostedEvents, type RepostedEventItem } from "@/services/reposted-events";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 export default function AllRepostedEventsScreen() {
   const [events, setEvents] = useState<RepostedEventItem[]>([]);
@@ -40,7 +41,7 @@ export default function AllRepostedEventsScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, WEB_PAGE_CONTENT]}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>

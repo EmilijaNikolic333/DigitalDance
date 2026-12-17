@@ -27,6 +27,7 @@ import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
 import { useSongSearch } from "@/hooks/use-song-search";
 import type { Song } from "@/services/music";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 import {
   deleteVideo,
   getVideoById,
@@ -255,7 +256,7 @@ export default function EditVideoScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={styles.detailsContainer} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.detailsContainer, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
           <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
             <Ionicons name="close" size={26} color={palette.text} />
           </Pressable>

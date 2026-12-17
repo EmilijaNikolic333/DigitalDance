@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 export interface ActionSheetItem {
   key: string;
@@ -31,7 +32,7 @@ export function ActionSheet({ visible, onClose, items }: ActionSheetProps) {
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
+        <View style={[styles.sheet, WEB_SHEET, { paddingBottom: insets.bottom + 12 }]}>
           <View style={styles.handle} />
 
           {items.map((item) => (

@@ -12,6 +12,7 @@ import { DANCE_STYLES, EXPERIENCE_LEVELS } from "@/lib/profile-options";
 import { addSearchHistoryEntry, clearSearchHistory, getSearchHistory } from "@/lib/search-history";
 import type { Palette } from "@/lib/theme";
 import { search, type SearchFilters, type SearchResults } from "@/services/search";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 function formatEventDate(iso: string) {
   const date = new Date(iso);
@@ -176,7 +177,7 @@ export default function SearchScreen() {
         ) : null}
       </View>
 
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.container, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
         {loading ? (
           <ActivityIndicator size="large" color={palette.text} style={{ marginTop: 40 }} />
         ) : error ? (

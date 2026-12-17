@@ -30,6 +30,8 @@ interface ProfileVideoCardProps {
   /** Author's id/avatar - shown next to authorName, tappable to open their profile. */
   authorId?: string;
   authorAvatar?: string | null;
+  /** Website desktop grid: a narrower card with an upright cover instead of a wide banner. */
+  gridItem?: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export function ProfileVideoCard({
   authorName,
   authorId,
   authorAvatar,
+  gridItem,
 }: ProfileVideoCardProps) {
   const [showShare, setShowShare] = useState(false);
   const [showLikes, setShowLikes] = useState(false);
@@ -86,8 +89,8 @@ export function ProfileVideoCard({
   };
 
   return (
-    <Pressable style={styles.videoCard} onPress={onPress}>
-      <View style={styles.cover}>
+    <Pressable style={[styles.videoCard, gridItem && styles.gridCard]} onPress={onPress}>
+      <View style={[styles.cover, gridItem && styles.gridCover]}>
         {video.thumbnail_url ? (
           <Image source={{ uri: video.thumbnail_url }} style={styles.coverImage} contentFit="cover" />
         ) : null}
@@ -178,6 +181,8 @@ function createStyles(p: Palette) {
       justifyContent: "center",
     },
     coverImage: { ...StyleSheet.absoluteFill },
+    gridCard: { width: "31%" },
+    gridCover: { height: undefined, aspectRatio: 3 / 4 },
     coverPlayBadge: {
       width: 40,
       height: 40,

@@ -29,6 +29,7 @@ import type { Palette } from "@/lib/theme";
 import { useSongSearch } from "@/hooks/use-song-search";
 import type { Song } from "@/services/music";
 import { createVideo, uploadVideoFile, uploadVideoThumbnail } from "@/services/videos";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 /** Resolves with the video's duration in seconds, or null if it can't be determined in time. */
 function getVideoDurationSeconds(uri: string): Promise<number | null> {
@@ -266,7 +267,7 @@ export default function NewVideoScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={styles.detailsContainer} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.detailsContainer, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
           <Pressable onPress={clearVideo} style={styles.closeButton} hitSlop={12}>
             <Ionicons name="close" size={26} color={palette.text} />
           </Pressable>

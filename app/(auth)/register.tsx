@@ -19,6 +19,7 @@ import { useTheme } from "@/contexts/theme-context";
 import { LIMITS } from "@/lib/field-limits";
 import type { Palette } from "@/lib/theme";
 import { signUp } from "@/services/auth";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 export default function RegisterScreen() {
   const [fullName, setFullName] = useState("");
@@ -92,7 +93,7 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
           <Image
             source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
             style={styles.logo}

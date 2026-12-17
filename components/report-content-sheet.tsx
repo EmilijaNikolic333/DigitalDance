@@ -9,6 +9,7 @@ import { useTheme } from "@/contexts/theme-context";
 import { LIMITS } from "@/lib/field-limits";
 import type { Palette } from "@/lib/theme";
 import { reportContent, type ReportContentType } from "@/services/reports";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 export interface ReportableContent {
   type: ReportContentType;
@@ -63,7 +64,7 @@ export function ReportContentSheet({ visible, onClose, videos, events }: ReportC
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={[styles.sheet, WEB_SHEET, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.handle} />
 
           <View style={styles.header}>

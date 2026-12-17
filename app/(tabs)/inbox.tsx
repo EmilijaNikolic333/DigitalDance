@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { type ConversationSummary, getConversations } from "@/services/messages";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 function formatConversationTime(iso: string) {
   const date = new Date(iso);
@@ -64,7 +65,7 @@ export default function InboxScreen() {
         <FlatList
           data={conversations}
           keyExtractor={(item) => item.otherUserId}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, WEB_PAGE_CONTENT]}
           renderItem={({ item }) => (
             <Pressable
               style={styles.row}

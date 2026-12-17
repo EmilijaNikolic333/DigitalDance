@@ -8,6 +8,7 @@ import { ProfileVideoCard } from "@/components/profile-video-card";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { getOwnVideos, type OwnVideo } from "@/services/videos";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 export default function AllVideosScreen() {
   const [videos, setVideos] = useState<OwnVideo[]>([]);
@@ -35,7 +36,7 @@ export default function AllVideosScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, WEB_PAGE_CONTENT]}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>

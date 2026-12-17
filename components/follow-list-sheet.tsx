@@ -8,6 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { getFollowers, getFollowing, type FollowUser } from "@/services/follows";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 interface FollowListSheetProps {
   userId: string;
@@ -54,7 +55,7 @@ export function FollowListSheet({ userId, mode, visible, onClose }: FollowListSh
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, WEB_SHEET, WEB_SHEET]}>
           <View style={styles.handle} />
 
           <View style={styles.header}>

@@ -27,6 +27,7 @@ import type { Palette } from "@/lib/theme";
 import { isBlockedEitherWay } from "@/services/blocks";
 import { type ConversationMessage, getConversation, markMessagesAsRead, sendMessage } from "@/services/messages";
 import { getProfileById } from "@/services/profiles";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
@@ -133,7 +134,7 @@ export default function ChatScreen() {
           ref={listRef}
           data={messages}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, WEB_PAGE_CONTENT]}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           ListEmptyComponent={<Text style={styles.emptyText}>No messages yet. Say hello!</Text>}
           renderItem={({ item }) => {

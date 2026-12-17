@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
 import { DesktopColumn } from "@/components/desktop-column";
@@ -99,6 +99,12 @@ export default function ProfileScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Website, wide window: profile card on the left, tabs on the right. Always false on phones.
   const desktop = useIsDesktop();
+
+  const confirmLogout = () =>
+    Alert.alert("Log out?", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Log out", style: "destructive", onPress: () => signOut() },
+    ]);
 
   // Deep-linked from a "rate reminder" notification - jump straight to where the rating UI is,
   // and scroll down to it too (it's well below the profile header/bio). Applied when the
@@ -387,7 +393,7 @@ export default function ProfileScreen() {
               <Text style={styles.editButtonSmallText}>Edit profile</Text>
             </Pressable>
 
-            <Pressable style={styles.logoutButtonSmall} onPress={() => signOut()}>
+            <Pressable style={styles.logoutButtonSmall} onPress={confirmLogout}>
               <Text style={styles.logoutSmallText}>Log out</Text>
             </Pressable>
           </View>
@@ -571,14 +577,14 @@ export default function ProfileScreen() {
                   </Pressable>
                 ) : null}
 
-                {videos.slice(0, VISIBLE_ITEMS_LIMIT).map((video) => (
-                  <ProfileVideoCard
+                <DesktopColumn desktop={desktop} style={styles.desktopGrid}>{videos.slice(0, VISIBLE_ITEMS_LIMIT).map((video) => (
+                  <ProfileVideoCard gridItem={desktop}
                     key={video.id}
                     video={video}
                     onPress={() => router.push(`/(tabs)/profile/watch?url=${encodeURIComponent(video.video_url)}&videoId=${video.id}`)}
                     onEditPress={() => router.push(`/(tabs)/profile/edit-video?id=${video.id}`)}
                   />
-                ))}
+                ))}</DesktopColumn>
               </View>
             ) : null}
 
@@ -715,8 +721,8 @@ export default function ProfileScreen() {
                       </Pressable>
                     ) : null}
 
-                    {visibleSavedVideos.slice(0, VISIBLE_ITEMS_LIMIT).map((video) => (
-                      <ProfileVideoCard
+                    <DesktopColumn desktop={desktop} style={styles.desktopGrid}>{visibleSavedVideos.slice(0, VISIBLE_ITEMS_LIMIT).map((video) => (
+                      <ProfileVideoCard gridItem={desktop}
                         key={video.id}
                         video={video}
                         onPress={() =>
@@ -728,7 +734,7 @@ export default function ProfileScreen() {
                         showSaveButton
                         showRepostButton
                       />
-                    ))}
+                    ))}</DesktopColumn>
                   </>
                 ) : (
                   <>
@@ -806,8 +812,8 @@ export default function ProfileScreen() {
                       </Pressable>
                     ) : null}
 
-                    {visibleRepostedVideos.slice(0, VISIBLE_ITEMS_LIMIT).map((video) => (
-                      <ProfileVideoCard
+                    <DesktopColumn desktop={desktop} style={styles.desktopGrid}>{visibleRepostedVideos.slice(0, VISIBLE_ITEMS_LIMIT).map((video) => (
+                      <ProfileVideoCard gridItem={desktop}
                         key={video.id}
                         video={video}
                         onPress={() =>
@@ -819,7 +825,7 @@ export default function ProfileScreen() {
                         showSaveButton
                         showRepostButton
                       />
-                    ))}
+                    ))}</DesktopColumn>
                   </>
                 ) : (
                   <>
@@ -1146,16 +1152,14 @@ function createStyles(p: Palette) {
       paddingVertical: 32,
     },
     desktopSidebar: {
-      width: 380,
+      width: 360,
       alignItems: "center",
-      backgroundColor: p.card,
-      borderRadius: 24,
-      padding: 24,
       paddingTop: 72,
       position: "sticky" as "relative",
-      top: 24,
+      top: 0,
     },
-    desktopCornerButton: { top: 16, backgroundColor: p.gradient[0] },
+    desktopGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, width: "100%" },
+    desktopCornerButton: { top: 16 },
     desktopMain: { flex: 1, minWidth: 0 },
     desktopTagRow: { justifyContent: "flex-start", marginTop: 0 },
   });

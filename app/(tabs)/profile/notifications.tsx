@@ -15,6 +15,7 @@ import { getMessageById } from "@/services/messages";
 import { getNotifications, markNotificationAsRead } from "@/services/notifications";
 import { getProfileById } from "@/services/profiles";
 import { getVideoById } from "@/services/videos";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 const ICON_BY_TYPE: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
   new_like: "heart",
@@ -222,7 +223,7 @@ export default function NotificationsScreen() {
         <FlatList
           data={notifications}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, WEB_PAGE_CONTENT]}
           renderItem={({ item }) => (
             <Pressable
               style={[styles.row, !item.is_read && styles.rowUnread]}

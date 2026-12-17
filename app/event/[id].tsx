@@ -17,11 +17,13 @@ import {
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
 import { CharCounter } from "@/components/char-counter";
+import { ExploreMap } from "@/components/explore-map";
 import { ShareToSheet } from "@/components/share-to-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_STYLE } from "@/lib/application-status";
 import type { Applicant } from "@/lib/database.types";
 import { isEventPast } from "@/lib/event-dates";
@@ -35,6 +37,7 @@ import { type EventWithOrganizer, getEventById } from "@/services/events";
 import { isFollowing as fetchIsFollowing, toggleFollow } from "@/services/follows";
 import { toggleRepostEvent } from "@/services/reposted-events";
 import { toggleSaveEvent } from "@/services/saved-events";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 const EVENT_TYPE_LABEL: Record<string, string> = {
   audition: "Audition",
@@ -76,6 +79,8 @@ export default function EventDetailScreen() {
   const { isFollowingUser, setFollowingUser } = useFollowContext();
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  // Website, wide window: details on the left, date, map and sign-up on the right.
+  const desktop = useIsDesktop();
   const followingOrganizer = event?.organizer_id
     ? isFollowingUser(event.organizer_id, serverFollowingOrganizer)
     : false;
@@ -214,10 +219,114 @@ export default function EventDetailScreen() {
     setEventReposted(event.id, confirmedReposted);
   };
 
+  // Pieces of the page, arranged in one column on phones and in two on the website desktop layout.
+  const titleBlock = (
+    <>
+      <Text style={styles.title}>{event.title}</Text>
+
+      {event.organizer ? (
+        <Pressable
+          style={styles.organizerRow}
+          onPress={() => router.push({ pathname: "/user/[id]", params: { id: event.organizer!.id } })}
+          hitSlop={8}
+        >
+          <View style={styles.organizerAvatarWrap}>
+            <Avatar url={event.organizer.avatar_url} size={28} />
+            {event.organizer_id !== currentUserId && !followingOrganizer ? (
+              <FollowBadge onPress={handleToggleFollowOrganizer} size={14} />
+            ) : null}
+          </View>
+          <Text style={styles.organizerText}>
+            {event.organizer.organization_name || event.organizer.full_name || "Organizer"}
+          </Text>
+        </Pressable>
+      ) : null}
+    </>
+  );
+  const descriptionBlock = (
+    <>
+      <Text style={styles.description}>{event.description}</Text>
+    </>
+  );
+  const metaBlock = (
+    <>
+      <View style={styles.metaRow}>
+        <Ionicons name="calendar-outline" size={16} color={palette.accent} />
+        <Text style={styles.metaText}>{formatEventDate(event.event_date)}</Text>
+      </View>
+      {event.city ? (
+        <View style={styles.metaRow}>
+          <Ionicons name="location-outline" size={16} color={palette.accent} />
+          <Text style={styles.metaText}>{event.city}</Text>
+        </View>
+      ) : null}
+    </>
+  );
+  const detailsBlock = (
+    <>
+      <Text style={styles.sectionHeading}>More details</Text>
+      <View style={styles.detailsCard}>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Type</Text>
+          <Text style={styles.detailValue}>{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}</Text>
+        </View>
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Price</Text>
+          <Text style={styles.detailValue}>
+            {event.price === null ? "/" : event.price === 0 ? "Free" : `${event.price} din`}
+          </Text>
+        </View>
+        {event.requirements ? (
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Requirements</Text>
+            <Text style={[styles.detailValue, styles.detailValueMultiline]}>{event.requirements}</Text>
+          </View>
+        ) : null}
+      </View>
+    </>
+  );
+  const actionsBlock = (
+    <>
+      {eventEnded ? (
+        <View style={styles.appliedBadge}>
+          <Ionicons name="time-outline" size={18} color={palette.text} />
+          <Text style={styles.appliedText}>Event has ended</Text>
+        </View>
+      ) : null}
+
+      {event.organizer_id !== currentUserId ? (
+        myApplication ? (
+          <>
+            <View style={styles.appliedBadge}>
+              <Ionicons
+                name={APPLICATION_STATUS_STYLE[myApplication.status].icon}
+                size={18}
+                color={APPLICATION_STATUS_STYLE[myApplication.status].color}
+              />
+              <Text style={[styles.appliedText, { color: APPLICATION_STATUS_STYLE[myApplication.status].color }]}>
+                {APPLICATION_STATUS_LABEL[myApplication.status]}
+              </Text>
+            </View>
+
+            {myApplication.status === "rejected" || eventEnded ? null : (
+              <Pressable style={styles.cancelButton} onPress={handleCancelApplication}>
+                <Text style={styles.cancelButtonText}>Cancel application</Text>
+              </Pressable>
+            )}
+          </>
+        ) : eventEnded ? null : (
+          <Pressable style={styles.signUpButton} onPress={() => setShowApplyModal(true)}>
+            <Text style={styles.signUpButtonText}>Sign up for the event</Text>
+          </Pressable>
+        )
+      ) : null}
+    </>
+  );
+
   return (
     <View style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.cover}>
+      <ScrollView contentContainerStyle={[styles.container, desktop ? styles.desktopPage : WEB_PAGE_CONTENT]}>
+        <View style={[styles.cover, desktop && styles.desktopCover]}>
           {event.cover_image_url ? (
             <Image source={{ uri: event.cover_image_url }} style={styles.coverImage} contentFit="cover" />
           ) : (
@@ -256,94 +365,35 @@ export default function EventDetailScreen() {
           ) : null}
         </View>
 
-        <View style={styles.content}>
-          <Text style={styles.title}>{event.title}</Text>
-
-          {event.organizer ? (
-            <Pressable
-              style={styles.organizerRow}
-              onPress={() => router.push({ pathname: "/user/[id]", params: { id: event.organizer!.id } })}
-              hitSlop={8}
-            >
-              <View style={styles.organizerAvatarWrap}>
-                <Avatar url={event.organizer.avatar_url} size={28} />
-                {event.organizer_id !== currentUserId && !followingOrganizer ? (
-                  <FollowBadge onPress={handleToggleFollowOrganizer} size={14} />
-                ) : null}
-              </View>
-              <Text style={styles.organizerText}>
-                {event.organizer.organization_name || event.organizer.full_name || "Organizer"}
-              </Text>
-            </Pressable>
-          ) : null}
-
-          <Text style={styles.description}>{event.description}</Text>
-
-          <View style={styles.metaRow}>
-            <Ionicons name="calendar-outline" size={16} color={palette.accent} />
-            <Text style={styles.metaText}>{formatEventDate(event.event_date)}</Text>
-          </View>
-          {event.city ? (
-            <View style={styles.metaRow}>
-              <Ionicons name="location-outline" size={16} color={palette.accent} />
-              <Text style={styles.metaText}>{event.city}</Text>
+        {desktop ? (
+          <View style={styles.desktopRow}>
+            <View style={styles.desktopMain}>
+              {titleBlock}
+              {descriptionBlock}
+              {detailsBlock}
             </View>
-          ) : null}
-
-          <Text style={styles.sectionHeading}>More details</Text>
-          <View style={styles.detailsCard}>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Type</Text>
-              <Text style={styles.detailValue}>{EVENT_TYPE_LABEL[event.event_type] ?? event.event_type}</Text>
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Price</Text>
-              <Text style={styles.detailValue}>
-                {event.price === null ? "/" : event.price === 0 ? "Free" : `${event.price} din`}
-              </Text>
-            </View>
-            {event.requirements ? (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Requirements</Text>
-                <Text style={[styles.detailValue, styles.detailValueMultiline]}>{event.requirements}</Text>
-              </View>
-            ) : null}
-          </View>
-
-          {eventEnded ? (
-            <View style={styles.appliedBadge}>
-              <Ionicons name="time-outline" size={18} color={palette.text} />
-              <Text style={styles.appliedText}>Event has ended</Text>
-            </View>
-          ) : null}
-
-          {event.organizer_id !== currentUserId ? (
-            myApplication ? (
-              <>
-                <View style={styles.appliedBadge}>
-                  <Ionicons
-                    name={APPLICATION_STATUS_STYLE[myApplication.status].icon}
-                    size={18}
-                    color={APPLICATION_STATUS_STYLE[myApplication.status].color}
+            <View style={styles.desktopAside}>
+              {metaBlock}
+              {event.location_lat !== null && event.location_lng !== null ? (
+                <View style={styles.desktopMap}>
+                  <ExploreMap
+                    events={[{ id: event.id, title: event.title, latitude: event.location_lat, longitude: event.location_lng }]}
+                    height={220}
                   />
-                  <Text style={[styles.appliedText, { color: APPLICATION_STATUS_STYLE[myApplication.status].color }]}>
-                    {APPLICATION_STATUS_LABEL[myApplication.status]}
-                  </Text>
                 </View>
-
-                {myApplication.status === "rejected" || eventEnded ? null : (
-                  <Pressable style={styles.cancelButton} onPress={handleCancelApplication}>
-                    <Text style={styles.cancelButtonText}>Cancel application</Text>
-                  </Pressable>
-                )}
-              </>
-            ) : eventEnded ? null : (
-              <Pressable style={styles.signUpButton} onPress={() => setShowApplyModal(true)}>
-                <Text style={styles.signUpButtonText}>Sign up for the event</Text>
-              </Pressable>
-            )
-          ) : null}
-        </View>
+              ) : null}
+              {actionsBlock}
+            </View>
+          </View>
+        ) : (
+          <View style={styles.content}>
+            {titleBlock}
+            {descriptionBlock}
+            {metaBlock}
+            {detailsBlock}
+            {actionsBlock}
+          </View>
+        )}
       </ScrollView>
 
       <Modal visible={showApplyModal} transparent animationType="fade" onRequestClose={() => setShowApplyModal(false)}>
@@ -441,6 +491,20 @@ function createStyles(p: Palette) {
     },
     actorName: { color: "#fff", fontWeight: "700", fontSize: 13, flexShrink: 1 },
     content: { padding: 24 },
+    // Website desktop layout (see useIsDesktop); never used on phones.
+    desktopPage: { width: "100%", maxWidth: 1100, alignSelf: "center", paddingHorizontal: 24, paddingTop: 24 },
+    desktopCover: { height: 340, borderRadius: 24, overflow: "hidden" },
+    desktopRow: { flexDirection: "row", alignItems: "flex-start", gap: 32, paddingTop: 24 },
+    desktopMain: { flex: 1, minWidth: 0 },
+    desktopAside: {
+      width: 360,
+      backgroundColor: p.card,
+      borderRadius: 20,
+      padding: 20,
+      position: "sticky" as "relative",
+      top: 24,
+    },
+    desktopMap: { marginTop: 14, borderRadius: 14, overflow: "hidden" },
     title: { fontSize: 22, fontWeight: "700", color: p.text, marginBottom: 8 },
     organizerRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
     organizerAvatarWrap: { width: 28, height: 28 },

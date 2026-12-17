@@ -24,6 +24,7 @@ import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
 import { addComment, getComments, type CommentWithAuthor, type ThreadedComment } from "@/services/comments";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 interface VideoCommentsSheetProps {
   videoId: string;
@@ -182,7 +183,7 @@ export function VideoCommentsSheet({
 
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.sheet}
+          style={[styles.sheet, WEB_SHEET, WEB_SHEET]}
         >
           <View style={styles.handle} />
 

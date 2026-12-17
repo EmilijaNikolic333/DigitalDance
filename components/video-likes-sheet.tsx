@@ -10,6 +10,7 @@ import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
 import { getLikers, type Liker } from "@/services/likes";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 interface VideoLikesSheetProps {
   videoId: string;
@@ -62,7 +63,7 @@ export function VideoLikesSheet({ videoId, visible, onClose }: VideoLikesSheetPr
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, WEB_SHEET, WEB_SHEET]}>
           <View style={styles.handle} />
 
           <View style={styles.header}>

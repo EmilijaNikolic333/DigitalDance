@@ -9,6 +9,7 @@ import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { getSavedVideos, type SavedVideoItem } from "@/services/saved-videos";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 export default function AllSavedVideosScreen() {
   const [videos, setVideos] = useState<SavedVideoItem[]>([]);
@@ -39,7 +40,7 @@ export default function AllSavedVideosScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, WEB_PAGE_CONTENT]}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>

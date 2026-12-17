@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { type ConversationSummary, getConversations, shareEventToUser, shareVideoToUser } from "@/services/messages";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 interface ShareToSheetProps {
   visible: boolean;
@@ -62,7 +63,7 @@ export function ShareToSheet({ visible, onClose, videoId, eventId }: ShareToShee
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, WEB_SHEET, WEB_SHEET]}>
           <View style={styles.handle} />
 
           <View style={styles.header}>

@@ -7,6 +7,7 @@ import { RatingRow } from "@/components/rating-row";
 import { useTheme } from "@/contexts/theme-context";
 import type { EventRating } from "@/lib/database.types";
 import type { Palette } from "@/lib/theme";
+import { WEB_SHEET } from "@/lib/desktop-styles";
 
 export interface RateSheetTarget {
   userId: string;
@@ -36,7 +37,7 @@ export function RateSheet({ visible, onClose, title, eventId, targets, onRated }
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={[styles.sheet, WEB_SHEET, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.handle} />
 
           <View style={styles.header}>

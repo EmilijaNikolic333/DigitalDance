@@ -9,6 +9,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
 import { ShareToSheet } from "@/components/share-to-sheet";
+import { SongAudio, VIDEO_FILL } from "@/components/song-audio";
 import { VideoCommentsSheet } from "@/components/video-comments-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useRepostContext } from "@/contexts/repost-context";
@@ -236,8 +237,9 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
   return (
     <View style={[styles.container, { height }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={handleVideoPress}>
-        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={contentFit} nativeControls={false} />
+        <VideoView player={player} style={VIDEO_FILL} contentFit={contentFit} nativeControls={false} />
       </Pressable>
+      {hasSong ? <SongAudio player={songPlayer} /> : null}
 
       {!isPlaying ? (
         <View style={styles.playOverlay} pointerEvents="none">

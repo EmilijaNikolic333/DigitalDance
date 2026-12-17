@@ -9,6 +9,7 @@ import { useTheme } from "@/contexts/theme-context";
 import type { Event } from "@/lib/database.types";
 import type { Palette } from "@/lib/theme";
 import { getOwnEvents } from "@/services/events";
+import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 export default function AllEventsScreen() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -40,7 +41,7 @@ export default function AllEventsScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, WEB_PAGE_CONTENT]}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>
