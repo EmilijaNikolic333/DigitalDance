@@ -234,10 +234,13 @@ export default function NewVideoScreen() {
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          <Pressable style={styles.sourceButton} onPress={recordWithCamera}>
-            <Ionicons name="camera" size={20} color="#fff" />
-            <Text style={styles.sourceButtonText}>Record with camera</Text>
-          </Pressable>
+          {/* Browsers can't record through expo-camera, so the website only offers uploading. */}
+          {Platform.OS !== "web" ? (
+            <Pressable style={styles.sourceButton} onPress={recordWithCamera}>
+              <Ionicons name="camera" size={20} color="#fff" />
+              <Text style={styles.sourceButtonText}>Record with camera</Text>
+            </Pressable>
+          ) : null}
 
           <Pressable style={styles.sourceButton} onPress={uploadFromGallery}>
             <Ionicons name="images" size={20} color="#fff" />

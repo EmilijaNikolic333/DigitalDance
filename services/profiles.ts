@@ -1,4 +1,5 @@
 import type { ExperienceLevel, Profile } from "@/lib/database.types";
+import { readUpload } from "@/lib/read-upload";
 import { supabase } from "@/lib/supabase";
 
 export async function getOwnProfile(): Promise<{ data: Profile | null; error?: string }> {
@@ -68,12 +69,11 @@ export async function updateOwnProfile(updates: ProfileUpdates) {
 /** Uploads a locally picked image to the `avatars` bucket and returns its public URL. */
 export async function uploadAvatar(userId: string, localUri: string): Promise<{ publicUrl?: string; error?: Error }> {
   try {
-    const arraybuffer = await fetch(localUri).then((res) => res.arrayBuffer());
-    const extension = localUri.split(".").pop()?.toLowerCase() || "jpg";
+    const { body: arraybuffer, extension, contentType } = await readUpload(localUri, "image", "jpg");
     const path = `${userId}/avatar.${extension}`;
 
     const { error: uploadError } = await supabase.storage.from("avatars").upload(path, arraybuffer, {
-      contentType: `image/${extension === "jpg" ? "jpeg" : extension}`,
+      contentType,
       upsert: true,
     });
     if (uploadError) return { error: uploadError };

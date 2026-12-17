@@ -2,6 +2,7 @@ import * as Location from "expo-location";
 
 import type { Event, EventType, Profile } from "@/lib/database.types";
 import { startOfTodayIso } from "@/lib/event-dates";
+import { readUpload } from "@/lib/read-upload";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds } from "@/services/blocks";
 import { getEventRecommendationsCache } from "@/services/recommendations";
@@ -204,12 +205,11 @@ export async function getEventById(id: string): Promise<EventWithOrganizer | nul
 /** Uploads a locally picked cover image to the `events` bucket and returns its public URL. */
 export async function uploadEventCover(userId: string, localUri: string): Promise<{ publicUrl?: string; error?: Error }> {
   try {
-    const arraybuffer = await fetch(localUri).then((res) => res.arrayBuffer());
-    const extension = localUri.split(".").pop()?.toLowerCase() || "jpg";
+    const { body: arraybuffer, extension, contentType } = await readUpload(localUri, "image", "jpg");
     const path = `${userId}/${Date.now()}.${extension}`;
 
     const { error: uploadError } = await supabase.storage.from("events").upload(path, arraybuffer, {
-      contentType: `image/${extension === "jpg" ? "jpeg" : extension}`,
+      contentType,
     });
     if (uploadError) return { error: uploadError };
 

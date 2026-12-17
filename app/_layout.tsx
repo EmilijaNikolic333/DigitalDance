@@ -5,7 +5,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
+import '@/lib/web-polyfills';
+
 import { BiometricLock } from '@/components/biometric-lock';
+import { WebFrame } from '@/components/web-frame';
 import { FollowProvider } from '@/contexts/follow-context';
 import { RepostProvider } from '@/contexts/repost-context';
 import { SavedProvider } from '@/contexts/saved-context';
@@ -86,6 +89,7 @@ function RootLayoutContent() {
       <SavedProvider>
         <RepostProvider>
           <FollowProvider>
+            <WebFrame>
             <Stack>
               <Stack.Protected guard={!!session}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -103,6 +107,7 @@ function RootLayoutContent() {
               </Stack.Protected>
               <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
             </Stack>
+            </WebFrame>
             <StatusBar style="auto" />
           </FollowProvider>
         </RepostProvider>

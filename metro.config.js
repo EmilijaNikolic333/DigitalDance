@@ -4,16 +4,22 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
-// Web only: react-native-maps is native-only and breaks the web bundle as soon as any screen
-// imports it. On web those screens already show a "map unavailable" fallback, so the import is
-// pointed at a small stand-in. iOS/Android resolve the real package exactly as before.
+// Web only: these packages are native-only or do nothing in the browser, so on web their imports
+// are pointed at stand-ins in lib/web-shims (a Leaflet map, browser date/time inputs, canvas
+// video frames, OpenStreetMap address search). iOS/Android resolve the real packages exactly
+// as before.
 const WEB_SHIMS = {
   'react-native-maps': path.resolve(__dirname, 'lib/web-shims/react-native-maps.tsx'),
+  '@react-native-community/datetimepicker': path.resolve(__dirname, 'lib/web-shims/datetimepicker.tsx'),
+  'expo-video-thumbnails': path.resolve(__dirname, 'lib/web-shims/expo-video-thumbnails.ts'),
+  'expo-location': path.resolve(__dirname, 'lib/web-shims/expo-location.ts'),
 };
 
 const defaultResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (platform === 'web' && WEB_SHIMS[moduleName]) {
+  const shim = WEB_SHIMS[moduleName];
+  // A shim may import the real package it wraps (expo-location does), so it isn't redirected.
+  if (platform === 'web' && shim && context.originModulePath !== shim) {
     return { type: 'sourceFile', filePath: WEB_SHIMS[moduleName] };
   }
   return defaultResolveRequest

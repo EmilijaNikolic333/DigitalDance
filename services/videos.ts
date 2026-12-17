@@ -1,4 +1,5 @@
 import type { Profile, Video } from "@/lib/database.types";
+import { readUpload } from "@/lib/read-upload";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds } from "@/services/blocks";
 import { getFeedRecommendationsCache } from "@/services/recommendations";
@@ -271,12 +272,11 @@ export async function incrementViewCount(videoId: string) {
 /** Uploads a locally picked video file to the `videos` bucket and returns its public URL. */
 export async function uploadVideoFile(userId: string, localUri: string): Promise<{ publicUrl?: string; error?: Error }> {
   try {
-    const arraybuffer = await fetch(localUri).then((res) => res.arrayBuffer());
-    const extension = localUri.split(".").pop()?.toLowerCase() || "mp4";
+    const { body: arraybuffer, extension, contentType } = await readUpload(localUri, "video", "mp4");
     const path = `${userId}/${Date.now()}.${extension}`;
 
     const { error: uploadError } = await supabase.storage.from("videos").upload(path, arraybuffer, {
-      contentType: `video/${extension}`,
+      contentType,
     });
     if (uploadError) return { error: uploadError };
 
@@ -290,12 +290,11 @@ export async function uploadVideoFile(userId: string, localUri: string): Promise
 /** Uploads a locally picked cover image to the `videos` bucket and returns its public URL. */
 export async function uploadVideoThumbnail(userId: string, localUri: string): Promise<{ publicUrl?: string; error?: Error }> {
   try {
-    const arraybuffer = await fetch(localUri).then((res) => res.arrayBuffer());
-    const extension = localUri.split(".").pop()?.toLowerCase() || "jpg";
+    const { body: arraybuffer, extension, contentType } = await readUpload(localUri, "image", "jpg");
     const path = `${userId}/thumbnails/${Date.now()}.${extension}`;
 
     const { error: uploadError } = await supabase.storage.from("videos").upload(path, arraybuffer, {
-      contentType: `image/${extension === "jpg" ? "jpeg" : extension}`,
+      contentType,
     });
     if (uploadError) return { error: uploadError };
 
