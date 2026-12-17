@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
@@ -294,7 +294,7 @@ export default function SearchScreen() {
 function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
-    header: { paddingHorizontal: 24, paddingTop: 60, paddingBottom: 16, gap: 12 },
+    header: { paddingHorizontal: 24, paddingTop: Platform.OS === "web" ? 24 : 60, paddingBottom: 16, gap: 12 },
     title: { fontSize: 24, fontWeight: "700", color: p.text },
     searchRow: { flexDirection: "row", alignItems: "center", gap: 10 },
     searchBar: {

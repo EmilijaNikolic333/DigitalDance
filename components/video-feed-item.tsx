@@ -232,7 +232,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
   return (
     <View style={[styles.container, { height }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={handleVideoPress}>
-        <VideoView player={player} style={VIDEO_FILL} contentFit={contentFit} nativeControls={false} />
+        <VideoView playsInline player={player} style={VIDEO_FILL} contentFit={contentFit} nativeControls={false} />
       </Pressable>
       {hasSong ? <SongAudio player={songPlayer} /> : null}
 

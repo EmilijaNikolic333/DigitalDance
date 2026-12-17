@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
@@ -93,7 +93,7 @@ export default function InboxScreen() {
 function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
-    header: { paddingHorizontal: 24, paddingTop: 60, paddingBottom: 16 },
+    header: { paddingHorizontal: 24, paddingTop: Platform.OS === "web" ? 24 : 60, paddingBottom: 16 },
     title: { fontSize: 24, fontWeight: "700", color: p.text },
     centered: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
     emptyText: { fontSize: 14, color: p.text, textAlign: "center" },

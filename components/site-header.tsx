@@ -1,12 +1,16 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
+import { NavMenu } from "@/components/nav-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/contexts/theme-context";
 import { clearPostLoginRedirect, setPostLoginRedirect } from "@/lib/post-login-redirect";
 import type { Palette } from "@/lib/theme";
+
+// Below this width (phones) the buttons move into a drop-down menu.
+const MENU_BREAKPOINT = 600;
 
 /**
  * Top bar of the public website, above the scrolling page: logo, log in and sign up. Logged-in users never see it: the
@@ -17,7 +21,10 @@ import type { Palette } from "@/lib/theme";
  */
 export function SiteHeader({ returnTo }: { returnTo?: string }) {
   const { palette, darkMode } = useTheme();
+  const pathname = usePathname();
   const styles = useMemo(() => createStyles(palette), [palette]);
+
+  const narrow = useWindowDimensions().width < MENU_BREAKPOINT;
 
   const goTo = (path: "/(auth)/login" | "/(auth)/register") => {
     if (returnTo) setPostLoginRedirect(returnTo);
@@ -27,31 +34,43 @@ export function SiteHeader({ returnTo }: { returnTo?: string }) {
 
   return (
     <View style={styles.bar}>
-      <View style={styles.inner}>
+      <View style={[styles.inner, narrow && styles.innerNarrow]}>
         <Pressable onPress={() => router.push("/(auth)")} accessibilityRole="link">
           <Image
             source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
-            style={styles.logo}
+            style={narrow ? styles.logoNarrow : styles.logo}
             contentFit="contain"
           />
         </Pressable>
 
         <View style={styles.actions}>
-          <Pressable
-            style={styles.secondary}
-            onPress={() => goTo("/(auth)/login")}
-          >
-            <Text style={styles.secondaryText}>Log in</Text>
-          </Pressable>
-          <Pressable
-            style={styles.primary}
-            onPress={() => goTo("/(auth)/register")}
-          >
-            <Text style={styles.primaryText}>Sign up</Text>
-          </Pressable>
+          {narrow ? null : (
+            <>
+              <Pressable style={styles.secondary} onPress={() => goTo("/(auth)/login")}>
+                <Text style={styles.secondaryText}>Log in</Text>
+              </Pressable>
+              <Pressable style={styles.primary} onPress={() => goTo("/(auth)/register")}>
+                <Text style={styles.primaryText}>Sign up</Text>
+              </Pressable>
+            </>
+          )}
           <ThemeToggle />
         </View>
       </View>
+      {narrow ? (
+        <NavMenu
+          items={[
+            {
+              label: "Events",
+              icon: "calendar-outline",
+              active: pathname === "/explore",
+              onPress: () => router.navigate("/explore"),
+            },
+            { label: "Log in", icon: "log-in-outline", onPress: () => goTo("/(auth)/login") },
+            { label: "Sign up", icon: "person-add-outline", onPress: () => goTo("/(auth)/register") },
+          ]}
+        />
+      ) : null}
     </View>
   );
 }
@@ -70,7 +89,10 @@ function createStyles(p: Palette) {
       paddingHorizontal: 20,
       paddingVertical: 10,
     },
+    // Room on the right for the menu button (nav-menu.tsx).
+    innerNarrow: { paddingLeft: 16, paddingRight: 66 },
     logo: { width: 140, height: 40 },
+    logoNarrow: { width: 70, height: 40 },
     actions: { flexDirection: "row", alignItems: "center", gap: 10 },
     secondary: { paddingVertical: 10, paddingHorizontal: 18, borderRadius: 22, borderWidth: 1.5, borderColor: p.buttonBg },
     secondaryText: { color: p.text, fontWeight: "700" },

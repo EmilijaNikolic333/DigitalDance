@@ -21,16 +21,21 @@ type RecommendedVideo = FeedVideo & { reason: string };
 const CHROME_HEIGHT = 150;
 /** One wheel "notch" changes video at most this often, so a trackpad swipe moves one video. */
 const WHEEL_COOLDOWN_MS = 700;
+/** How far (px) a finger must move up or down to change the video. */
+const SWIPE_MIN_DISTANCE = 50;
+/** Width taken by the previous / next buttons, including the gap to the video. */
+const SIDE_SPACE = 140;
 
 /**
  * Website Spotlight: one video at a time in the middle of the page, like a desktop video feed.
- * Next / previous with the arrow buttons, the keyboard (↑ ↓) or the mouse wheel.
+ * Next / previous with the arrow buttons, the keyboard (↑ ↓) or the mouse wheel; on phones by
+ * swiping, as there is no room for the buttons.
  * The mobile app uses index.tsx (full-screen swipe feed).
  */
 export default function SpotlightWebScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const isFocused = useIsFocused();
 
   const [activeTab, setActiveTab] = useState<FeedTab>("spotlight");
@@ -137,8 +142,45 @@ export default function SpotlightWebScreen() {
     return () => element.removeEventListener("wheel", onWheel);
   }, [goNext, goPrev, stage]);
 
+  // Touch screens: swipe up for the next video, down for the previous one.
+  useEffect(() => {
+    const element = stage;
+    if (!element) return;
+    let start: { x: number; y: number } | null = null;
+    const onStart = (e: TouchEvent) => {
+      start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      // Keeps the browser from scrolling or refreshing the page instead.
+      if (Math.abs(dy) > Math.abs(dx) && e.cancelable) e.preventDefault();
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      start = null;
+      if (Math.abs(dy) < SWIPE_MIN_DISTANCE || Math.abs(dy) < Math.abs(dx)) return;
+      if (dy < 0) goNext();
+      else goPrev();
+    };
+    element.addEventListener("touchstart", onStart, { passive: true });
+    element.addEventListener("touchmove", onMove, { passive: false });
+    element.addEventListener("touchend", onEnd);
+    return () => {
+      element.removeEventListener("touchstart", onStart);
+      element.removeEventListener("touchmove", onMove);
+      element.removeEventListener("touchend", onEnd);
+    };
+  }, [goNext, goPrev, stage]);
+
   const videoHeight = Math.max(420, windowHeight - CHROME_HEIGHT);
-  const videoWidth = Math.round((videoHeight * 9) / 16);
+  const fullWidth = Math.round((videoHeight * 9) / 16);
+  // The buttons need room on the right, and the same on the left to keep the video centred.
+  const showButtons = windowWidth >= fullWidth + 2 * SIDE_SPACE;
+  const videoWidth = showButtons ? fullWidth : Math.min(fullWidth, windowWidth - 24);
 
   let body;
   if (activeLoading) {
@@ -171,31 +213,33 @@ export default function SpotlightWebScreen() {
     );
   } else {
     body = (
-      <View style={styles.stageRow}>
+      <View style={[styles.stageRow, showButtons && styles.stageRowWithButtons]}>
         <View ref={(el) => setStage(el as unknown as HTMLElement | null)} style={[styles.stage, { width: videoWidth, height: videoHeight }]}>
           {/* Keyed by id: each video gets a fresh player, and the previous one is released. */}
           <VideoFeedItem key={video.id} video={video} height={videoHeight} active={isFocused} contentFit="contain" />
         </View>
 
-        <View style={styles.side}>
-          <Pressable
-            style={[styles.navButton, current === 0 && styles.navButtonDisabled]}
-            onPress={goPrev}
-            disabled={current === 0}
-            accessibilityLabel="Previous video"
-          >
-            <Ionicons name="chevron-up" size={26} color={palette.buttonText} />
-          </Pressable>
-          <Pressable
-            style={[styles.navButton, current >= count - 1 && styles.navButtonDisabled]}
-            onPress={goNext}
-            disabled={current >= count - 1}
-            accessibilityLabel="Next video"
-          >
-            <Ionicons name="chevron-down" size={26} color={palette.buttonText} />
-          </Pressable>
-          <Text style={styles.hint}>↑ ↓ or scroll</Text>
-        </View>
+        {showButtons ? (
+          <View style={styles.side}>
+            <Pressable
+              style={[styles.navButton, current === 0 && styles.navButtonDisabled]}
+              onPress={goPrev}
+              disabled={current === 0}
+              accessibilityLabel="Previous video"
+            >
+              <Ionicons name="chevron-up" size={26} color={palette.buttonText} />
+            </Pressable>
+            <Pressable
+              style={[styles.navButton, current >= count - 1 && styles.navButtonDisabled]}
+              onPress={goNext}
+              disabled={current >= count - 1}
+              accessibilityLabel="Next video"
+            >
+              <Ionicons name="chevron-down" size={26} color={palette.buttonText} />
+            </Pressable>
+            <Text style={styles.hint}>↑ ↓ or scroll</Text>
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -223,7 +267,8 @@ function createStyles(p: Palette) {
     tabActive: { backgroundColor: p.selectedBg },
     tabText: { color: p.text, fontWeight: "700", fontSize: 15 },
     tabTextActive: { color: p.selectedText },
-    stageRow: { flexDirection: "row", alignItems: "center", gap: 24, paddingLeft: 140 },
+    stageRow: { flexDirection: "row", alignItems: "center", gap: 24 },
+    stageRowWithButtons: { paddingLeft: SIDE_SPACE },
     stage: { borderRadius: 18, overflow: "hidden", backgroundColor: "#000", boxShadow: "0 10px 40px rgba(0,0,0,0.25)" },
     side: { width: 116, alignItems: "center", gap: 14 },
     navButton: {

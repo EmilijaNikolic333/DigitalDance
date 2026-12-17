@@ -24,6 +24,10 @@ const pinIcon = L.divIcon({
   tooltipAnchor: [0, -22],
 });
 
+// On touch screens one finger scrolls the page instead of getting stuck on the map; two fingers
+// move and zoom it.
+const TOUCH_SCREEN = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
 /** Zooms the map to show every event whenever the list changes. */
 function FitToEvents({ events }: { events: ExploreMapEvent[] }) {
   const map = useMap();
@@ -55,7 +59,7 @@ export function ExploreMap({ events, height, onSelect }: ExploreMapProps) {
       className={darkMode ? "leaflet-dark" : undefined}
       style={{ height, width: "100%", borderRadius: 20, overflow: "hidden" }}
     >
-      <MapContainer center={DEFAULT_CENTER} zoom={11} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
+      <MapContainer center={DEFAULT_CENTER} zoom={11} style={{ height: "100%", width: "100%" }} scrollWheelZoom dragging={!TOUCH_SCREEN}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

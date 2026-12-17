@@ -44,7 +44,7 @@ export function VideoPreviewModal({ visible, onClose, videoUri, song }: VideoPre
   return (
     <Modal visible animationType="fade">
       <View style={styles.container}>
-        <VideoView player={player} style={VIDEO_FILL} contentFit="contain" nativeControls={false} />
+        <VideoView playsInline player={player} style={VIDEO_FILL} contentFit="contain" nativeControls={false} />
         {hasSong ? <SongAudio player={songPlayer} /> : null}
         <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
           <Ionicons name="close" size={28} color="#fff" />

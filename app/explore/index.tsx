@@ -16,6 +16,7 @@ import {
 
 import { EventsCalendar } from "@/components/events-calendar";
 import { ExploreMap, type ExploreMapEvent } from "@/components/explore-map";
+import { FiltersButton } from "@/components/filters-button";
 import { SiteHeader } from "@/components/site-header";
 import { useTheme } from "@/contexts/theme-context";
 import { EVENT_TYPE_LABEL } from "@/lib/event-types";
@@ -55,6 +56,9 @@ export default function ExploreScreen() {
   const [danceStyle, setDanceStyle] = useState<string | null>(null);
   const [city, setCity] = useState("");
   const [dateRange, setDateRange] = useState<DateRange>("any");
+  // In a narrow window the style and date filters are folded away behind a button.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const showChips = wide || filtersOpen;
 
   const [events, setEvents] = useState<PublicEvent[]>([]);
   // The filters the current list belongs to; while they differ, a load is pending.
@@ -93,44 +97,57 @@ export default function ExploreScreen() {
 
   const filters = (
     <View style={styles.filters}>
-      <View style={styles.cityRow}>
-        <Ionicons name="location-outline" size={18} color={palette.text} />
-        <TextInput
-          style={styles.cityInput}
-          value={city}
-          onChangeText={setCity}
-          placeholder="City"
-          placeholderTextColor={palette.raisedTextMuted}
-          maxLength={60}
-        />
+      <View style={wide ? null : styles.searchRow}>
+        <View style={[styles.cityRow, !wide && styles.cityRowNarrow]}>
+          <Ionicons name="location-outline" size={18} color={palette.text} />
+          <TextInput
+            style={styles.cityInput}
+            value={city}
+            onChangeText={setCity}
+            placeholder="City"
+            placeholderTextColor={palette.raisedTextMuted}
+            maxLength={60}
+          />
+        </View>
+        {wide ? null : (
+          <FiltersButton
+            open={filtersOpen}
+            count={(danceStyle ? 1 : 0) + (dateRange !== "any" ? 1 : 0)}
+            onPress={() => setFiltersOpen((current) => !current)}
+          />
+        )}
       </View>
 
-      <View style={styles.chipRow}>
-        <Pressable style={[styles.chip, !danceStyle && styles.chipSelected]} onPress={() => setDanceStyle(null)}>
-          <Text style={[styles.chipText, !danceStyle && styles.chipTextSelected]}>All styles</Text>
-        </Pressable>
-        {DANCE_STYLES.map((s) => (
-          <Pressable
-            key={s}
-            style={[styles.chip, danceStyle === s && styles.chipSelected]}
-            onPress={() => setDanceStyle(danceStyle === s ? null : s)}
-          >
-            <Text style={[styles.chipText, danceStyle === s && styles.chipTextSelected]}>{s}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {showChips ? (
+        <>
+          <View style={styles.chipRow}>
+            <Pressable style={[styles.chip, !danceStyle && styles.chipSelected]} onPress={() => setDanceStyle(null)}>
+              <Text style={[styles.chipText, !danceStyle && styles.chipTextSelected]}>All styles</Text>
+            </Pressable>
+            {DANCE_STYLES.map((s) => (
+              <Pressable
+                key={s}
+                style={[styles.chip, danceStyle === s && styles.chipSelected]}
+                onPress={() => setDanceStyle(danceStyle === s ? null : s)}
+              >
+                <Text style={[styles.chipText, danceStyle === s && styles.chipTextSelected]}>{s}</Text>
+              </Pressable>
+            ))}
+          </View>
 
-      <View style={styles.chipRow}>
-        {DATE_RANGES.map((r) => (
-          <Pressable
-            key={r.value}
-            style={[styles.chip, dateRange === r.value && styles.chipSelected]}
-            onPress={() => setDateRange(r.value)}
-          >
-            <Text style={[styles.chipText, dateRange === r.value && styles.chipTextSelected]}>{r.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+          <View style={styles.chipRow}>
+            {DATE_RANGES.map((r) => (
+              <Pressable
+                key={r.value}
+                style={[styles.chip, dateRange === r.value && styles.chipSelected]}
+                onPress={() => setDateRange(r.value)}
+              >
+                <Text style={[styles.chipText, dateRange === r.value && styles.chipTextSelected]}>{r.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
 
       {hasFilters ? (
         <Pressable
@@ -251,7 +268,9 @@ function createStyles(p: Palette) {
       paddingHorizontal: 16,
       maxWidth: 360,
     },
-    cityInput: { flex: 1, paddingVertical: 11, fontSize: 15, color: p.raisedText },
+    cityInput: { flex: 1, minWidth: 0, paddingVertical: 11, fontSize: 15, color: p.raisedText },
+    searchRow: { flexDirection: "row", gap: 10, width: "100%" },
+    cityRowNarrow: { flex: 1, width: "auto", maxWidth: "none" },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder },
     chipSelected: { backgroundColor: p.selectedBg, borderColor: p.selectedBg },

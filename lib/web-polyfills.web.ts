@@ -5,6 +5,8 @@
  * appeared and their buttons never ran. This shows the browser's own dialogs instead:
  * one button -> window.alert, a cancel button plus an action -> window.confirm.
  */
+import "./web-touch.css";
+
 import { Alert, type AlertButton } from "react-native";
 
 Alert.alert = (title: string, message?: string, buttons?: AlertButton[]) => {

@@ -118,7 +118,7 @@ function VideoPreview({ url }: { url: string }) {
     p.play();
   });
 
-  return <VideoView player={player} style={videoPreviewStyles.video} contentFit="cover" nativeControls />;
+  return <VideoView playsInline player={player} style={videoPreviewStyles.video} contentFit="cover" nativeControls />;
 }
 
 const videoPreviewStyles = StyleSheet.create({

@@ -8,7 +8,7 @@ import { Platform, StyleSheet, type ViewStyle } from "react-native";
  */
 export function SongAudio({ player }: { player: VideoPlayer }) {
   if (Platform.OS !== "web") return null;
-  return <VideoView player={player} style={styles.hidden} nativeControls={false} />;
+  return <VideoView playsInline player={player} style={styles.hidden} nativeControls={false} />;
 }
 
 /**

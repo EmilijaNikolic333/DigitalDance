@@ -26,7 +26,7 @@ function BarePlayer({ url }: { url: string }) {
     else player.pause();
   }, [isFocused, player]);
 
-  return <VideoView player={player} style={styles.video} contentFit="contain" nativeControls />;
+  return <VideoView playsInline player={player} style={styles.video} contentFit="contain" nativeControls />;
 }
 
 export default function WatchVideoScreen() {

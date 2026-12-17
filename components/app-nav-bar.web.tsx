@@ -4,6 +4,7 @@ import { type Href, router, usePathname } from "expo-router";
 import { type ComponentProps, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { NavMenu } from "@/components/nav-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
@@ -20,23 +21,52 @@ const LINKS: { href: Href; label: string; icon: IconName; match: (path: string) 
   { href: "/profile", label: "Profile", icon: "person-circle-outline", match: (p) => p.startsWith("/profile") },
 ];
 
-/** Website top bar for logged-in users; replaces the mobile app's bottom tab bar. */
+/**
+ * Website top bar for logged-in users; replaces the mobile app's bottom tab bar. In a narrow
+ * window (phones) the links move into a drop-down menu.
+ */
 export function AppNavBar() {
   const { palette, darkMode } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const pathname = usePathname();
   const desktop = useIsDesktop();
 
+  const logo = (
+    <Pressable onPress={() => router.navigate("/")} accessibilityRole="link">
+      <Image
+        source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
+        style={desktop ? styles.logo : styles.logoNarrow}
+        contentFit="contain"
+      />
+    </Pressable>
+  );
+
+  if (!desktop) {
+    return (
+      <View style={styles.bar}>
+        <View style={[styles.inner, styles.innerNarrow]}>
+          {logo}
+          <ThemeToggle />
+        </View>
+        <NavMenu
+          items={[
+            ...LINKS.map((link) => ({
+              label: link.label,
+              icon: link.icon,
+              active: link.match(pathname),
+              onPress: () => router.navigate(link.href),
+            })),
+            { label: "Log out", icon: "log-out-outline" as const, onPress: confirmLogout },
+          ]}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.bar}>
       <View style={styles.inner}>
-        <Pressable onPress={() => router.navigate("/")} accessibilityRole="link">
-          <Image
-            source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
-            style={styles.logo}
-            contentFit="contain"
-          />
-        </Pressable>
+        {logo}
 
         <View style={styles.links}>
           {LINKS.map((link) => {
@@ -53,13 +83,10 @@ export function AppNavBar() {
               </Pressable>
             );
           })}
-          {/* In a narrow window the button on the profile page is used instead. */}
-          {desktop ? (
-            <Pressable style={styles.logout} onPress={confirmLogout} accessibilityRole="button">
-              <Ionicons name="log-out-outline" size={18} color={palette.text} />
-              <Text style={styles.linkText}>Log out</Text>
-            </Pressable>
-          ) : null}
+          <Pressable style={styles.logout} onPress={confirmLogout} accessibilityRole="button">
+            <Ionicons name="log-out-outline" size={18} color={palette.text} />
+            <Text style={styles.linkText}>Log out</Text>
+          </Pressable>
           <ThemeToggle />
         </View>
       </View>
@@ -81,7 +108,10 @@ function createStyles(p: Palette) {
       paddingVertical: 10,
       gap: 16,
     },
+    // Room on the right for the menu button (nav-menu.tsx).
+    innerNarrow: { paddingLeft: 16, paddingRight: 66 },
     logo: { width: 140, height: 40 },
+    logoNarrow: { width: 70, height: 40 },
     links: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "center" },
     link: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
     logout: {
