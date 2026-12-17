@@ -37,12 +37,14 @@ export interface Mention {
   name: string;
 }
 
-/** A GIF sent in a chat or a comment; the file itself is on KLIPY's servers. */
+/** A GIF or sticker sent in a chat or a comment; the file itself is on KLIPY's servers. */
 export interface Gif {
   url: string;
   width: number;
   height: number;
   title: string;
+  /** Set for stickers: they have no background, so they are shown without a bubble. */
+  sticker?: true;
 }
 
 export interface Profile {

@@ -20,7 +20,7 @@ import { useTheme } from "@/contexts/theme-context";
 import type { Gif } from "@/lib/database.types";
 import { WEB_SHEET } from "@/lib/desktop-styles";
 import type { Palette } from "@/lib/theme";
-import { type GifResult, searchGifs } from "@/services/gifs";
+import { type GifKind, type GifResult, searchGifs } from "@/services/gifs";
 
 /** Ready-made searches; the first one is shown when the picker opens. */
 const TOPICS: { label: string; query: string }[] = [
@@ -35,6 +35,11 @@ const TOPICS: { label: string; query: string }[] = [
   { label: "Applause", query: "applause" },
 ];
 
+const KINDS: { kind: GifKind; label: string }[] = [
+  { kind: "gifs", label: "GIFs" },
+  { kind: "stickers", label: "Stickers" },
+];
+
 /** Searching waits until typing stops, because the number of searches per hour is limited. */
 const TYPING_PAUSE_MS = 600;
 
@@ -44,7 +49,7 @@ interface GifPickerSheetProps {
   onPick: (gif: Gif) => void;
 }
 
-/** Bottom sheet for choosing a GIF: dance topics, search and an endless grid. */
+/** Bottom sheet for choosing a GIF or sticker: dance topics, search and an endless grid. */
 export function GifPickerSheet({ visible, onClose, onPick }: GifPickerSheetProps) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -59,6 +64,7 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
+  const [kind, setKind] = useState<GifKind>("gifs");
   const [text, setText] = useState("");
   const [query, setQuery] = useState(TOPICS[0].query);
   const [results, setResults] = useState<GifResult[]>([]);
@@ -69,9 +75,9 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
   // Only the latest request may change the list; slower, older answers are ignored.
   const requestRef = useRef(0);
 
-  const load = useCallback(async (q: string, nextPage: number) => {
+  const load = useCallback(async (nextKind: GifKind, q: string, nextPage: number) => {
     const request = ++requestRef.current;
-    const result = await searchGifs(q, nextPage);
+    const result = await searchGifs(nextKind, q, nextPage);
     if (request !== requestRef.current) return;
     setResults((current) => {
       if (nextPage === 1) return result.data;
@@ -86,8 +92,15 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
   }, []);
 
   useEffect(() => {
-    load(query, 1);
-  }, [query, load]);
+    load(kind, query, 1);
+  }, [kind, query, load]);
+
+  const selectKind = (next: GifKind) => {
+    if (next === kind) return;
+    setKind(next);
+    setLoading(true);
+    setResults([]);
+  };
 
   const search = useCallback(
     (next: string) => {
@@ -109,13 +122,13 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
   const loadMore = () => {
     if (loading || !hasNext || error) return;
     setLoading(true);
-    load(query, page + 1);
+    load(kind, query, page + 1);
   };
 
   const retry = () => {
     setLoading(true);
     setError(null);
-    load(query, 1);
+    load(kind, query, 1);
   };
 
   return (
@@ -124,6 +137,22 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={[styles.sheet, WEB_SHEET]}>
         <View style={styles.handle} />
+
+        <View style={styles.kinds}>
+          {KINDS.map((item) => {
+            const active = kind === item.kind;
+            return (
+              <Pressable
+                key={item.kind}
+                style={[styles.kind, active && styles.kindActive]}
+                onPress={() => selectKind(item.kind)}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.kindText, active && styles.kindTextActive]}>{item.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
         <View style={styles.searchRow}>
           <View style={styles.search}>
@@ -170,10 +199,11 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
         </ScrollView>
 
         <FlatList
-          key={query}
+          // Remounted for every search, also because the number of columns can't change on its own.
+          key={`${kind}|${query}`}
           data={results}
           keyExtractor={(item) => item.id}
-          numColumns={2}
+          numColumns={kind === "stickers" ? 3 : 2}
           style={styles.list}
           columnWrapperStyle={styles.columns}
           contentContainerStyle={styles.listContent}
@@ -182,12 +212,12 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
           onEndReachedThreshold={0.6}
           renderItem={({ item }) => (
             <Pressable
-              style={styles.cell}
+              style={[styles.cell, kind === "stickers" && styles.stickerCell]}
               onPress={() => onPick(item.gif)}
               accessibilityRole="button"
-              accessibilityLabel={item.gif.title ? `GIF: ${item.gif.title}` : "GIF"}
+              accessibilityLabel={`${kind === "stickers" ? "Sticker" : "GIF"}: ${item.gif.title}`}
             >
-              <Image source={{ uri: item.previewUrl }} style={styles.preview} contentFit="cover" />
+              <Image source={{ uri: item.previewUrl }} style={styles.preview} contentFit={kind === "stickers" ? "contain" : "cover"} />
             </Pressable>
           )}
           ListEmptyComponent={
@@ -200,7 +230,7 @@ function GifPicker({ onClose, onPick }: Omit<GifPickerSheetProps, "visible">) {
               </View>
             ) : (
               <View style={styles.message}>
-                <Text style={styles.messageText}>No GIFs found. Try another word.</Text>
+                <Text style={styles.messageText}>Nothing found. Try another word.</Text>
               </View>
             )
           }
@@ -231,6 +261,19 @@ function createStyles(p: Palette) {
       alignSelf: "center",
       marginBottom: 10,
     },
+    kinds: {
+      flexDirection: "row",
+      alignSelf: "center",
+      gap: 4,
+      padding: 4,
+      marginBottom: 12,
+      borderRadius: 22,
+      backgroundColor: p.card,
+    },
+    kind: { paddingVertical: 7, paddingHorizontal: 22, borderRadius: 18 },
+    kindActive: { backgroundColor: p.selectedBg },
+    kindText: { color: p.text, fontSize: 14, fontWeight: "700" },
+    kindTextActive: { color: p.selectedText },
     searchRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
     search: {
       flex: 1,
@@ -260,6 +303,7 @@ function createStyles(p: Palette) {
     columns: { gap: 8 },
     // maxWidth keeps a lone GIF in the last row the same size as the others.
     cell: { flex: 1, maxWidth: "49%", height: 130, borderRadius: 12, overflow: "hidden", backgroundColor: p.raisedCard },
+    stickerCell: { maxWidth: "32%", height: 110, padding: 8 },
     preview: { width: "100%", height: "100%" },
     spinner: { marginVertical: 20 },
     message: { alignItems: "center", gap: 12, marginTop: 40 },

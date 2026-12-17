@@ -185,7 +185,7 @@ export function VideoCommentsSheet({
         </View>
         {item.gif ? (
           <View style={styles.commentGif}>
-            <GifImage gif={item.gif} maxWidth={180} maxHeight={180} />
+            <GifImage gif={item.gif} maxWidth={item.gif.sticker ? 120 : 180} maxHeight={item.gif.sticker ? 120 : 180} />
           </View>
         ) : (
           <MentionText
@@ -272,7 +272,7 @@ export function VideoCommentsSheet({
               { paddingBottom: keyboardVisible ? 10 : insets.bottom + 10 },
             ]}
           >
-            <GifButton onPick={(gif) => send("GIF", gif)} disabled={sending} />
+            <GifButton onPick={(gif) => send(gif.sticker ? "Sticker" : "GIF", gif)} disabled={sending} />
             <TextInput
               ref={inputRef}
               style={styles.input}

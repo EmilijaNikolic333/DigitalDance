@@ -81,7 +81,9 @@ export async function getConversations(): Promise<{ data: ConversationSummary[];
           : message.shared_event_id
             ? "📅 Event"
             : message.gif
-              ? "🎞️ GIF"
+              ? message.gif.sticker
+                ? "✨ Sticker"
+                : "🎞️ GIF"
               : message.text;
         return {
           otherUserId: partnerId,
@@ -183,7 +185,7 @@ export async function markMessagesAsRead(otherUserId: string): Promise<{ error?:
 }
 
 /**
- * Sends a direct message (or a GIF, with "GIF" as the text) to another user and creates a
+ * Sends a direct message (or a GIF / sticker, with "GIF" / "Sticker" as the text) to another user and creates a
  * "new_message" notification for them.
  */
 export async function sendMessage(

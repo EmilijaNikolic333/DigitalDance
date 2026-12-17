@@ -7,7 +7,7 @@ import type { Gif } from "@/lib/database.types";
 import type { Palette } from "@/lib/theme";
 import { GIFS_ENABLED } from "@/services/gifs";
 
-/** "GIF" button next to a text field; opens the picker and passes on the chosen GIF. */
+/** "GIF" button next to a text field; opens the picker and passes on the chosen GIF or sticker. */
 export function GifButton({ onPick, disabled }: { onPick: (gif: Gif) => void; disabled?: boolean }) {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
@@ -26,7 +26,7 @@ export function GifButton({ onPick, disabled }: { onPick: (gif: Gif) => void; di
         disabled={disabled}
         hitSlop={4}
         accessibilityRole="button"
-        accessibilityLabel="Add a GIF"
+        accessibilityLabel="Add a GIF or sticker"
       >
         <Text style={styles.text}>GIF</Text>
       </Pressable>

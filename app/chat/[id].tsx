@@ -144,9 +144,12 @@ export default function ChatScreen() {
           ListEmptyComponent={<Text style={styles.emptyText}>No messages yet. Say hello!</Text>}
           renderItem={({ item }) => {
             const isMine = item.sender_id === currentUserId;
+            // Stickers have no background, so they go straight on the page, without a bubble.
+            const isSticker = !!item.gif?.sticker;
+            const onBubble = isMine && !isSticker;
             return (
               <View style={[styles.bubbleRow, isMine ? styles.bubbleRowMine : styles.bubbleRowTheirs]}>
-                <View style={[styles.bubble, isMine ? styles.bubbleMine : styles.bubbleTheirs]}>
+                <View style={[styles.bubble, isSticker ? styles.bubbleSticker : isMine ? styles.bubbleMine : styles.bubbleTheirs]}>
                   {item.sharedVideo ? (
                     <Pressable
                       style={styles.sharedCard}
@@ -200,19 +203,19 @@ export default function ChatScreen() {
                       </Text>
                     </Pressable>
                   ) : item.gif ? (
-                    <GifImage gif={item.gif} maxWidth={210} maxHeight={240} />
+                    <GifImage gif={item.gif} maxWidth={isSticker ? 140 : 210} maxHeight={isSticker ? 140 : 240} />
                   ) : (
                     <Text style={[styles.bubbleText, isMine && styles.bubbleTextMine]}>{item.text}</Text>
                   )}
                   <View style={styles.bubbleFooter}>
-                    <Text style={[styles.bubbleTime, isMine && styles.bubbleTimeMine]}>
+                    <Text style={[styles.bubbleTime, onBubble && styles.bubbleTimeMine]}>
                       {formatTime(item.sent_at)}
                     </Text>
                     {isMine ? (
                       <Ionicons
                         name={item.read_at ? "checkmark-done" : "checkmark"}
                         size={14}
-                        color={item.read_at ? "#fff" : "rgba(255,255,255,0.6)"}
+                        color={onBubble ? (item.read_at ? "#fff" : "rgba(255,255,255,0.6)") : item.read_at ? palette.text : palette.textMuted}
                         style={styles.readTick}
                       />
                     ) : null}
@@ -231,7 +234,7 @@ export default function ChatScreen() {
           </View>
         ) : (
           <View style={[styles.inputRow, { paddingBottom: keyboardVisible ? 0 : insets.bottom + 10 }, WEB_PAGE_CONTENT]}>
-            <GifButton onPick={(gif) => send("GIF", gif)} disabled={sending} />
+            <GifButton onPick={(gif) => send(gif.sticker ? "Sticker" : "GIF", gif)} disabled={sending} />
             <TextInput
               style={styles.input}
               value={text}
@@ -286,6 +289,7 @@ function createStyles(p: Palette) {
     },
     bubbleMine: { backgroundColor: p.buttonBg, borderBottomRightRadius: 4 },
     bubbleTheirs: { backgroundColor: p.card, borderBottomLeftRadius: 4 },
+    bubbleSticker: { paddingHorizontal: 4, paddingVertical: 4 },
     bubbleText: { fontSize: 14, color: p.text },
     bubbleTextMine: { color: p.buttonText },
     sharedCard: { width: 180 },

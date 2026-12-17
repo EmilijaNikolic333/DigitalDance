@@ -60,7 +60,7 @@ export async function getComments(videoId: string): Promise<{ data: ThreadedComm
  * current user's name/avatar attached. Replies always attach to the top-level comment id,
  * even when replying to another reply, so threads stay a single level deep. Pass the
  * video's owner id to notify them about the new comment, and the people tagged in it (@username) are notified too.
- * For a GIF, pass it together with "GIF" as the text.
+ * For a GIF or sticker, pass it together with "GIF" or "Sticker" as the text.
  */
 export async function addComment(
   videoId: string,
