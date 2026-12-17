@@ -20,13 +20,12 @@ import {
 import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
 import type { ExperienceLevel } from "@/lib/database.types";
+import { isValidWebsite, LIMITS } from "@/lib/field-limits";
 import { DANCE_STYLES, EXPERIENCE_LEVELS } from "@/lib/profile-options";
 import type { Palette } from "@/lib/theme";
 import { changePassword } from "@/services/auth";
 import { getOwnProfile, updateOwnProfile, uploadAvatar } from "@/services/profiles";
 
-const NAME_MAX = 50;
-const TEXT_MAX = 150;
 
 export default function EditProfileScreen() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -128,6 +127,10 @@ export default function EditProfileScreen() {
     }
     if (!isDancer && !isOrganizer) {
       setError("Choose at least one: dancer or organizer.");
+      return;
+    }
+    if (isOrganizer && !isValidWebsite(website)) {
+      setError("Enter a valid website, e.g. example.com.");
       return;
     }
 
@@ -257,8 +260,8 @@ export default function EditProfileScreen() {
             </View>
           </Pressable>
 
-          <Field label="Name" value={name} onChangeText={(t) => setName(t.slice(0, NAME_MAX))} max={NAME_MAX} palette={palette} />
-          <Field label="City" value={city} onChangeText={setCity} placeholder="e.g. Belgrade" palette={palette} />
+          <Field label="Name" value={name} onChangeText={setName} max={LIMITS.name} palette={palette} />
+          <Field label="City" value={city} onChangeText={setCity} max={LIMITS.city} placeholder="e.g. Belgrade" palette={palette} />
 
           <Text style={styles.label}>I am a...</Text>
           <View style={styles.roleRow}>
@@ -277,8 +280,8 @@ export default function EditProfileScreen() {
               <Field
                 label="Bio"
                 value={bio}
-                onChangeText={(t) => setBio(t.slice(0, TEXT_MAX))}
-                max={TEXT_MAX}
+                onChangeText={setBio}
+                max={LIMITS.bio}
                 multiline
                 placeholder="Tell others about yourself"
                 palette={palette}
@@ -318,6 +321,7 @@ export default function EditProfileScreen() {
                 label="Availability"
                 value={availability}
                 onChangeText={setAvailability}
+                max={LIMITS.availability}
                 placeholder="e.g. Available weekends"
                 palette={palette}
               />
@@ -329,17 +333,24 @@ export default function EditProfileScreen() {
               <Field
                 label="About"
                 value={about}
-                onChangeText={(t) => setAbout(t.slice(0, TEXT_MAX))}
-                max={TEXT_MAX}
+                onChangeText={setAbout}
+                max={LIMITS.about}
                 multiline
                 placeholder="Tell dancers about your organization"
                 palette={palette}
               />
-              <Field label="Organization name" value={organizationName} onChangeText={setOrganizationName} palette={palette} />
+              <Field
+                label="Organization name"
+                value={organizationName}
+                onChangeText={setOrganizationName}
+                max={LIMITS.organizationName}
+                palette={palette}
+              />
               <Field
                 label="Website"
                 value={website}
                 onChangeText={setWebsite}
+                max={LIMITS.website}
                 placeholder="https://..."
                 keyboardType="url"
                 palette={palette}
@@ -435,6 +446,7 @@ function Field({ label, value, onChangeText, max, multiline, placeholder, keyboa
         placeholder={placeholder}
         placeholderTextColor={palette.textMuted}
         multiline={multiline}
+        maxLength={max}
         keyboardType={keyboardType}
         autoCapitalize={keyboardType === "url" ? "none" : "sentences"}
       />

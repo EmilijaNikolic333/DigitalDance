@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
+import { LIMITS } from "@/lib/field-limits";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
@@ -246,6 +247,7 @@ export function VideoCommentsSheet({
               placeholder={replyTarget ? `Reply to ${replyTarget.authorName}...` : "Add a comment..."}
               placeholderTextColor={palette.textMuted}
               multiline
+              maxLength={LIMITS.comment}
             />
             <Pressable
               style={[styles.sendButton, !text.trim() && styles.sendButtonDisabled]}

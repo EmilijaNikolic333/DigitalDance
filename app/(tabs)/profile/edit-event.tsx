@@ -21,8 +21,10 @@ import {
 } from "react-native";
 import MapView, { Marker, type Region } from "react-native-maps";
 
+import { CharCounter } from "@/components/char-counter";
 import { useTheme } from "@/contexts/theme-context";
 import type { EventType } from "@/lib/database.types";
+import { LIMITS, parsePrice } from "@/lib/field-limits";
 import { isExpoGo } from "@/lib/is-expo-go";
 import { DARK_MAP_STYLE } from "@/lib/map-style";
 import { DANCE_STYLES } from "@/lib/profile-options";
@@ -246,6 +248,11 @@ export default function EditEventScreen() {
       setError("Set a date and time.");
       return;
     }
+    const parsedPrice = parsePrice(price);
+    if (parsedPrice.error) {
+      setError(parsedPrice.error);
+      return;
+    }
 
     Alert.alert("Save changes", "Are you sure you want to save these changes?", [
       { text: "No", style: "cancel" },
@@ -255,6 +262,8 @@ export default function EditEventScreen() {
 
   const saveEvent = async () => {
     if (!eventType || !place || !dateTime) return;
+    const parsedPrice = parsePrice(price);
+    if (parsedPrice.error) return;
 
     setSaving(true);
 
@@ -289,7 +298,7 @@ export default function EditEventScreen() {
       event_date: dateTime.toISOString(),
       requirements: requirements.trim(),
       cover_image_url: coverUrl,
-      price: price.trim() ? Number(price) : null,
+      price: parsedPrice.value,
       dance_styles: selectedStyles,
     });
 
@@ -494,7 +503,14 @@ export default function EditEventScreen() {
           </Pressable>
 
           <Text style={styles.label}>Event title</Text>
-          <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Event title" placeholderTextColor={palette.textMuted} />
+          <TextInput
+            style={styles.input}
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Event title"
+            placeholderTextColor={palette.textMuted}
+            maxLength={LIMITS.eventTitle}
+          />
 
           <Text style={styles.label}>Description</Text>
           <TextInput
@@ -504,7 +520,9 @@ export default function EditEventScreen() {
             placeholder="What's this event about?"
             placeholderTextColor={palette.textMuted}
             multiline
+            maxLength={LIMITS.eventDescription}
           />
+          <CharCounter value={description} max={LIMITS.eventDescription} />
 
           <Text style={styles.label}>Event type</Text>
           <View style={styles.chipRow}>
@@ -561,7 +579,9 @@ export default function EditEventScreen() {
             placeholder="What are you looking for?"
             placeholderTextColor={palette.textMuted}
             multiline
+            maxLength={LIMITS.eventRequirements}
           />
+          <CharCounter value={requirements} max={LIMITS.eventRequirements} />
 
           <Text style={styles.label}>Price in din (optional)</Text>
           <TextInput
@@ -570,7 +590,8 @@ export default function EditEventScreen() {
             onChangeText={setPrice}
             placeholder="0 din"
             placeholderTextColor={palette.textMuted}
-            keyboardType="numeric"
+            keyboardType="number-pad"
+            maxLength={10}
           />
 
           {error ? <Text style={styles.error}>{error}</Text> : null}

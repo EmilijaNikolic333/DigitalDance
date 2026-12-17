@@ -16,6 +16,7 @@ import {
 
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
+import { CharCounter } from "@/components/char-counter";
 import { ShareToSheet } from "@/components/share-to-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useRepostContext } from "@/contexts/repost-context";
@@ -24,6 +25,7 @@ import { useTheme } from "@/contexts/theme-context";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_STYLE } from "@/lib/application-status";
 import type { Applicant } from "@/lib/database.types";
 import { isEventPast } from "@/lib/event-dates";
+import { LIMITS } from "@/lib/field-limits";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
@@ -124,7 +126,7 @@ export default function EventDetailScreen() {
       setApplyError(error ?? "Couldn't generate a suggestion.");
       return;
     }
-    setMessage(suggested);
+    setMessage(suggested.slice(0, LIMITS.applicationMessage));
   };
 
   const handleApply = async () => {
@@ -372,7 +374,9 @@ export default function EventDetailScreen() {
               placeholder="Tell the organizer about yourself..."
               placeholderTextColor={palette.textMuted}
               multiline
+              maxLength={LIMITS.applicationMessage}
             />
+            <CharCounter value={message} max={LIMITS.applicationMessage} />
 
             {applyError ? <Text style={styles.error}>{applyError}</Text> : null}
 

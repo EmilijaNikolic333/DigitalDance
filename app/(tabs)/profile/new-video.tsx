@@ -20,7 +20,9 @@ import {
 
 import { CameraRecorder } from "@/components/camera-recorder";
 import { VideoPreviewModal } from "@/components/video-preview-modal";
+import { CharCounter } from "@/components/char-counter";
 import { useTheme } from "@/contexts/theme-context";
+import { LIMITS } from "@/lib/field-limits";
 import { DANCE_STYLES } from "@/lib/profile-options";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
@@ -314,7 +316,9 @@ export default function NewVideoScreen() {
             placeholder="Write a description..."
             placeholderTextColor={palette.textMuted}
             multiline
+            maxLength={LIMITS.videoDescription}
           />
+          <CharCounter value={caption} max={LIMITS.videoDescription} />
 
           <Text style={styles.label}>Dance style</Text>
           <View style={styles.chipRow}>

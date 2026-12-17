@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View 
 import { Avatar } from "@/components/avatar";
 import { StarRating } from "@/components/star-rating";
 import { useTheme } from "@/contexts/theme-context";
+import { LIMITS } from "@/lib/field-limits";
 import type { EventRating } from "@/lib/database.types";
 import type { Palette } from "@/lib/theme";
 import { rateForEvent } from "@/services/ratings";
@@ -82,6 +83,7 @@ export function RatingRow({ eventId, userId, name, avatar, given, received, onRa
             placeholder="Leave a comment (optional)"
             placeholderTextColor={palette.textMuted}
             multiline
+            maxLength={LIMITS.ratingComment}
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Pressable style={styles.submitButton} onPress={handleSubmit} disabled={rating === 0 || submitting}>

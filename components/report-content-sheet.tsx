@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CharCounter } from "@/components/char-counter";
 import { useTheme } from "@/contexts/theme-context";
+import { LIMITS } from "@/lib/field-limits";
 import type { Palette } from "@/lib/theme";
 import { reportContent, type ReportContentType } from "@/services/reports";
 
@@ -125,7 +127,9 @@ export function ReportContentSheet({ visible, onClose, videos, events }: ReportC
                 placeholder="Why are you reporting this? (optional)"
                 placeholderTextColor={palette.textMuted}
                 multiline
+                maxLength={LIMITS.reportReason}
               />
+              <CharCounter value={reason} max={LIMITS.reportReason} />
 
               <Pressable style={styles.submitButton} onPress={handleSubmit} disabled={submitting}>
                 {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Submit report</Text>}

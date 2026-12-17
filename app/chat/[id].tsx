@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
 import { useTheme } from "@/contexts/theme-context";
+import { LIMITS } from "@/lib/field-limits";
 import type { Profile } from "@/lib/database.types";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
@@ -229,6 +230,7 @@ export default function ChatScreen() {
               placeholder="Message..."
               placeholderTextColor={palette.textMuted}
               multiline
+              maxLength={LIMITS.message}
             />
             <Pressable
               style={[styles.sendButton, !text.trim() && styles.sendButtonDisabled]}

@@ -16,6 +16,7 @@ import {
 
 import { AuthInput } from "@/components/auth-input";
 import { useTheme } from "@/contexts/theme-context";
+import { LIMITS } from "@/lib/field-limits";
 import type { Palette } from "@/lib/theme";
 import { signUp } from "@/services/auth";
 
@@ -36,7 +37,11 @@ export default function RegisterScreen() {
     setError(null);
     setInfo(null);
 
-    if (!email || !password) {
+    if (!fullName.trim()) {
+      setError("Enter your name.");
+      return;
+    }
+    if (!email.trim() || !password) {
       setError("Enter your email and password.");
       return;
     }
@@ -101,6 +106,8 @@ export default function RegisterScreen() {
             icon="person-outline"
             value={fullName}
             onChangeText={setFullName}
+            maxLength={LIMITS.name}
+            autoCapitalize="words"
             placeholder="Full name"
           />
           <AuthInput
