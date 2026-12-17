@@ -400,6 +400,7 @@ export default function ProfileScreen() {
         </View>
 
         <Text style={styles.name}>{profile?.full_name || "Add your name"}</Text>
+        {profile?.username ? <Text style={styles.username}>@{profile.username}</Text> : null}
 
         {profile?.city ? (
           <View style={styles.row}>
@@ -1051,6 +1052,7 @@ function createStyles(p: Palette) {
     },
     logoutSmallText: { color: p.buttonText, fontWeight: "700", fontSize: 11, textAlign: "center" },
     name: { fontSize: 22, fontWeight: "700", color: p.text, marginTop: 16 },
+    username: { fontSize: 14, color: p.textMuted, fontWeight: "700", marginTop: 2 },
     aboutPlaceholder: {
       fontSize: 13,
       color: p.accent,

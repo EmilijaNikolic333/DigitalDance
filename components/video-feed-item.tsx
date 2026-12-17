@@ -8,6 +8,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
+import { MentionText } from "@/components/mention-text";
 import { ShareToSheet } from "@/components/share-to-sheet";
 import { SongAudio, VIDEO_FILL } from "@/components/song-audio";
 import { VideoCommentsSheet } from "@/components/video-comments-sheet";
@@ -294,9 +295,14 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
 
       <View style={styles.bottomInfo}>
         <Pressable onPress={() => setExpanded((e) => !e)}>
-          <Text style={styles.title} numberOfLines={expanded ? undefined : 1}>
-            {video.description || video.title}
-          </Text>
+          <MentionText
+            style={styles.title}
+            mentionStyle={styles.mention}
+            numberOfLines={expanded ? undefined : 1}
+            text={video.description || video.title}
+            mentions={video.mentions}
+            onPressMention={(userId) => router.push({ pathname: "/user/[id]", params: { id: userId } })}
+          />
           {!expanded && (video.description?.length ?? 0) > 30 ? (
             <Text style={styles.moreText}>more</Text>
           ) : null}
@@ -381,6 +387,7 @@ const styles = StyleSheet.create({
   statText: { color: "#fff", fontSize: 13, fontWeight: "700", ...TEXT_SHADOW },
   bottomInfo: { position: "absolute", left: 16, right: 90, bottom: 70 },
   title: { color: "#fff", fontSize: 17, fontWeight: "700", ...TEXT_SHADOW },
+  mention: { color: "#E3B8FF" },
   moreText: { color: "#fff", fontSize: 13, fontWeight: "700", opacity: 0.85, marginTop: 2, ...TEXT_SHADOW },
   author: { color: "#E3B8FF", fontSize: 14, fontWeight: "700", marginTop: 4, ...TEXT_SHADOW },
   chip: {

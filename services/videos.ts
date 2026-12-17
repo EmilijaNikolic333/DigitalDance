@@ -1,7 +1,8 @@
-import type { Profile, Video } from "@/lib/database.types";
+import type { Mention, Profile, Video } from "@/lib/database.types";
 import { readUpload } from "@/lib/read-upload";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds } from "@/services/blocks";
+import { notifyMentioned, resolveMentions } from "@/services/mentions";
 import { getFeedRecommendationsCache } from "@/services/recommendations";
 
 export type FeedVideo = Video & {
@@ -305,6 +306,13 @@ export async function uploadVideoThumbnail(userId: string, localUri: string): Pr
   }
 }
 
+/** Notifies people tagged in one of your videos. Best-effort: the video is already saved. */
+async function notifyTaggedInVideo(userId: string, videoId: string, mentions: Mention[]) {
+  if (mentions.length === 0) return;
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).single();
+  notifyMentioned(mentions, "video_mention", videoId, { id: userId, name: profile?.full_name });
+}
+
 export async function createVideo(input: {
   description: string;
   dance_style: string;
@@ -320,7 +328,8 @@ export async function createVideo(input: {
   const user = session?.user;
   if (!user) return { error: new Error("Not authenticated") };
 
-  return supabase.from("videos").insert({
+  const mentions = await resolveMentions(input.description);
+  const row = {
     user_id: user.id,
     // `title` is kept in sync in case the column is NOT NULL; the caption itself lives in `description`.
     title: input.description,
@@ -332,7 +341,13 @@ export async function createVideo(input: {
     song_artist: input.song_artist ?? null,
     song_preview_url: input.song_preview_url ?? null,
     views_count: 0,
-  });
+  };
+  if (mentions.length === 0) return supabase.from("videos").insert(row);
+
+  // The new video's id is needed for the notifications.
+  const result = await supabase.from("videos").insert({ ...row, mentions }).select("id").single();
+  if (result.data) await notifyTaggedInVideo(user.id, result.data.id, mentions);
+  return result;
 }
 
 export async function getVideoById(id: string): Promise<Video | null> {
@@ -349,9 +364,12 @@ export async function updateVideo(
     song_title?: string;
     song_artist?: string;
     song_preview_url?: string;
-  }
+  },
+  /** Who was tagged before this edit - only newly tagged people are notified. */
+  previousMentions: Mention[] = []
 ) {
-  return supabase
+  const mentions = await resolveMentions(input.description, previousMentions);
+  const result = await supabase
     .from("videos")
     .update({
       title: input.description,
@@ -361,8 +379,16 @@ export async function updateVideo(
       song_title: input.song_title ?? null,
       song_artist: input.song_artist ?? null,
       song_preview_url: input.song_preview_url ?? null,
+      ...(mentions.length > 0 || previousMentions.length > 0 ? { mentions } : null),
     })
     .eq("id", id);
+
+  if (!result.error) {
+    const added = mentions.filter((m) => !previousMentions.some((p) => p.id === m.id));
+    const { data } = await supabase.auth.getSession();
+    if (data.session) await notifyTaggedInVideo(data.session.user.id, id, added);
+  }
+  return result;
 }
 
 export async function deleteVideo(id: string) {

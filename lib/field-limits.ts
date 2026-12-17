@@ -5,6 +5,7 @@
 export const LIMITS = {
   // Profile
   name: 50,
+  username: 20,
   city: 60,
   bio: 150,
   about: 150,

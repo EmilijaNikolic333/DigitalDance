@@ -1,5 +1,6 @@
 import type { Comment, Profile } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
+import { notifyMentioned, resolveMentions } from "@/services/mentions";
 import { notifyUser } from "@/services/notifications";
 
 export type CommentWithAuthor = Comment & {
@@ -58,7 +59,7 @@ export async function getComments(videoId: string): Promise<{ data: ThreadedComm
  * Posts a comment (or a reply, when `parentCommentId` is given) and returns it with the
  * current user's name/avatar attached. Replies always attach to the top-level comment id,
  * even when replying to another reply, so threads stay a single level deep. Pass the
- * video's owner id to notify them about the new comment.
+ * video's owner id to notify them about the new comment, and the people tagged in it (@username) are notified too.
  */
 export async function addComment(
   videoId: string,
@@ -76,6 +77,8 @@ export async function addComment(
     const trimmed = text.trim();
     if (!trimmed) return { error: "Comment can't be empty" };
 
+    const mentions = await resolveMentions(trimmed);
+
     const { data: inserted, error } = await supabase
       .from("comments")
       .insert({
@@ -83,6 +86,7 @@ export async function addComment(
         user_id: user.id,
         text: trimmed,
         parent_comment_id: parentCommentId ?? null,
+        ...(mentions.length > 0 ? { mentions } : null),
       })
       .select("*")
       .single();
@@ -98,7 +102,10 @@ export async function addComment(
       .eq("id", user.id)
       .single();
 
-    if (videoOwnerId) {
+    notifyMentioned(mentions, "comment_mention", videoId, { id: user.id, name: profile?.full_name });
+
+    // An owner who was tagged already gets the mention notification.
+    if (videoOwnerId && !mentions.some((m) => m.id === videoOwnerId)) {
       notifyUser(
         videoOwnerId,
         "new_comment",

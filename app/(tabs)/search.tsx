@@ -224,7 +224,7 @@ export default function SearchScreen() {
                         {dancer.full_name || "Unnamed dancer"}
                       </Text>
                       <Text style={styles.personSubtext} numberOfLines={1}>
-                        {[dancer.city, dancer.dance_styles?.[0]].filter(Boolean).join(" · ") || "Dancer"}
+                        {[`@${dancer.username}`, dancer.city, dancer.dance_styles?.[0]].filter(Boolean).join(" · ")}
                       </Text>
                     </View>
                   </Pressable>
@@ -247,7 +247,7 @@ export default function SearchScreen() {
                         {organizer.organization_name || organizer.full_name || "Unnamed organizer"}
                       </Text>
                       <Text style={styles.personSubtext} numberOfLines={1}>
-                        {organizer.city || "Organizer"}
+                        {[`@${organizer.username}`, organizer.city].filter(Boolean).join(" · ")}
                       </Text>
                     </View>
                   </Pressable>

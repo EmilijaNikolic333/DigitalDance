@@ -3,8 +3,8 @@ import { startOfTodayIso } from "@/lib/event-dates";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds } from "@/services/blocks";
 
-export type DancerResult = Pick<Profile, "id" | "full_name" | "avatar_url" | "city" | "dance_styles">;
-export type OrganizerResult = Pick<Profile, "id" | "full_name" | "avatar_url" | "organization_name" | "city">;
+export type DancerResult = Pick<Profile, "id" | "username" | "full_name" | "avatar_url" | "city" | "dance_styles">;
+export type OrganizerResult = Pick<Profile, "id" | "username" | "full_name" | "avatar_url" | "organization_name" | "city">;
 export type EventResult = Pick<Event, "id" | "title" | "description" | "cover_image_url" | "event_date" | "city">;
 
 export interface SearchResults {
@@ -24,12 +24,13 @@ export interface SearchFilters {
 
 const EMPTY_RESULTS: SearchResults = { dancers: [], organizers: [], events: [] };
 
-/** Searches dancers, organizers, and active events/auditions by name/description, narrowed by any active filters. */
+/** Searches dancers, organizers, and active events/auditions by username/name/description, narrowed by any active filters. */
 export async function search(
   query: string,
   filters: SearchFilters = {}
 ): Promise<{ data: SearchResults; error?: string }> {
-  const trimmed = query.trim();
+  // "@ana" finds the same people as "ana".
+  const trimmed = query.trim().replace(/^@/, "");
   const city = filters.city?.trim();
   const hasAnyFilter = !!trimmed || !!city || !!filters.danceStyle || !!filters.experienceLevel;
   if (!hasAnyFilter) return { data: EMPTY_RESULTS };
@@ -45,9 +46,9 @@ export async function search(
 
     let dancersQuery = supabase
       .from("profiles")
-      .select("id, full_name, avatar_url, city, dance_styles")
+      .select("id, username, full_name, avatar_url, city, dance_styles")
       .eq("is_dancer", true);
-    if (pattern) dancersQuery = dancersQuery.or(`full_name.ilike.${pattern},bio.ilike.${pattern}`);
+    if (pattern) dancersQuery = dancersQuery.or(`username.ilike.${pattern},full_name.ilike.${pattern},bio.ilike.${pattern}`);
     if (cityPattern) dancersQuery = dancersQuery.ilike("city", cityPattern);
     if (filters.danceStyle) dancersQuery = dancersQuery.contains("dance_styles", [filters.danceStyle]);
     if (filters.experienceLevel) dancersQuery = dancersQuery.eq("experience_level", filters.experienceLevel);
@@ -55,11 +56,11 @@ export async function search(
 
     let organizersQuery = supabase
       .from("profiles")
-      .select("id, full_name, avatar_url, organization_name, city")
+      .select("id, username, full_name, avatar_url, organization_name, city")
       .eq("is_organizer", true);
     if (pattern) {
       organizersQuery = organizersQuery.or(
-        `full_name.ilike.${pattern},organization_name.ilike.${pattern},about.ilike.${pattern}`
+        `username.ilike.${pattern},full_name.ilike.${pattern},organization_name.ilike.${pattern},about.ilike.${pattern}`
       );
     }
     if (cityPattern) organizersQuery = organizersQuery.ilike("city", cityPattern);

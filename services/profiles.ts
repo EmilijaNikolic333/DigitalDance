@@ -41,8 +41,19 @@ export async function getProfileById(id: string): Promise<{ data: Profile | null
   }
 }
 
+/** Whether nobody has this username yet. Works without being logged in (sign-up form). */
+export async function isUsernameAvailable(username: string): Promise<{ available: boolean; error?: string }> {
+  const { data, error } = await supabase.from("profiles").select("id").eq("username", username).limit(1);
+  if (error) {
+    console.error("isUsernameAvailable failed:", error.message, error);
+    return { available: false, error: error.message };
+  }
+  return { available: data.length === 0 };
+}
+
 interface ProfileUpdates {
   full_name?: string;
+  username?: string;
   city?: string;
   avatar_url?: string;
   is_dancer?: boolean;

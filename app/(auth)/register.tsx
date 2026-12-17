@@ -18,11 +18,14 @@ import { AuthInput } from "@/components/auth-input";
 import { useTheme } from "@/contexts/theme-context";
 import { LIMITS } from "@/lib/field-limits";
 import type { Palette } from "@/lib/theme";
+import { cleanUsername, getUsernameError, USERNAME_TAKEN } from "@/lib/username";
 import { signUp } from "@/services/auth";
+import { isUsernameAvailable } from "@/services/profiles";
 import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
 
 export default function RegisterScreen() {
   const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -40,6 +43,11 @@ export default function RegisterScreen() {
 
     if (!fullName.trim()) {
       setError("Enter your name.");
+      return;
+    }
+    const usernameError = getUsernameError(username);
+    if (usernameError) {
+      setError(usernameError);
       return;
     }
     if (!email.trim() || !password) {
@@ -60,7 +68,14 @@ export default function RegisterScreen() {
     }
 
     setLoading(true);
-    const { data, error: signUpError } = await signUp(email.trim(), password, fullName.trim(), {
+    const { available, error: checkError } = await isUsernameAvailable(username);
+    if (!available) {
+      setLoading(false);
+      setError(checkError ? "Couldn't check the username. Check your connection and try again." : USERNAME_TAKEN);
+      return;
+    }
+
+    const { data, error: signUpError } = await signUp(email.trim(), password, fullName.trim(), username, {
       isDancer,
       isOrganizer,
     });
@@ -110,6 +125,15 @@ export default function RegisterScreen() {
             maxLength={LIMITS.name}
             autoCapitalize="words"
             placeholder="Full name"
+          />
+          <AuthInput
+            label="Username"
+            icon="at-outline"
+            value={username}
+            onChangeText={(value) => setUsername(cleanUsername(value))}
+            maxLength={LIMITS.username}
+            autoCorrect={false}
+            placeholder="e.g. ana_petrovic"
           />
           <AuthInput
             label="Email"

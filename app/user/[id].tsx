@@ -276,6 +276,7 @@ export default function UserProfileScreen() {
         </View>
 
         <Text style={styles.name}>{profile.full_name || "Unnamed user"}</Text>
+        {profile.username ? <Text style={styles.username}>@{profile.username}</Text> : null}
 
         {isDancer && profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
 
@@ -538,6 +539,7 @@ function createStyles(p: Palette) {
       justifyContent: "center",
     },
     name: { fontSize: 22, fontWeight: "700", color: p.text, marginTop: 16 },
+    username: { fontSize: 14, color: p.textMuted, fontWeight: "700", marginTop: 2 },
     bio: { fontSize: 14, color: p.text, textAlign: "center", marginTop: 6, paddingHorizontal: 16 },
     row: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
     rowText: { fontSize: 13, color: p.accent, fontWeight: "700" },

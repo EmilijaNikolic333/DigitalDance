@@ -6,6 +6,7 @@ export function signUp(
   email: string,
   password: string,
   fullName: string,
+  username: string,
   roles: { isDancer: boolean; isOrganizer: boolean }
 ) {
   return supabase.auth.signUp({
@@ -14,6 +15,8 @@ export function signUp(
     options: {
       data: {
         full_name: fullName,
+        // Put into the profile by the database when the account is created.
+        username,
         is_dancer: roles.isDancer,
         is_organizer: roles.isOrganizer,
       },

@@ -20,11 +20,14 @@ import {
 } from "react-native";
 
 import { CharCounter } from "@/components/char-counter";
+import { MentionSuggestions } from "@/components/mention-suggestions";
 import { useTheme } from "@/contexts/theme-context";
 import { LIMITS } from "@/lib/field-limits";
 import { DANCE_STYLES } from "@/lib/profile-options";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
+import type { Mention } from "@/lib/database.types";
+import { useMentionInput } from "@/hooks/use-mention-input";
 import { useSongSearch } from "@/hooks/use-song-search";
 import type { Song } from "@/services/music";
 import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
@@ -65,6 +68,12 @@ export default function EditVideoScreen() {
   const [framesReadyFor, setFramesReadyFor] = useState<string | null>(null);
   const generatingFrames = !!videoUrl && framesReadyFor !== videoUrl;
   const [caption, setCaption] = useState("");
+  const { inputRef, onSelectionChange, suggestions, pick } = useMentionInput(
+    caption,
+    setCaption,
+    LIMITS.videoDescription
+  );
+  const [savedMentions, setSavedMentions] = useState<Mention[]>([]);
   const [style, setStyle] = useState<string | null>(null);
   const { songQuery, setSongQuery, songResults, searching, resetSongSearch } = useSongSearch();
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
@@ -80,6 +89,7 @@ export default function EditVideoScreen() {
         setVideoUrl(video.video_url);
         setThumbnailUri(video.thumbnail_url);
         setCaption(video.description ?? "");
+        setSavedMentions(video.mentions ?? []);
         setStyle(video.dance_style);
         if (video.song_title) {
           setSelectedSong({
@@ -209,7 +219,7 @@ export default function EditVideoScreen() {
             song_preview_url: selectedSong.previewUrl,
           }
         : {}),
-    });
+    }, savedMentions);
 
     setSaving(false);
 
@@ -298,15 +308,18 @@ export default function EditVideoScreen() {
 
           <Text style={styles.label}>Description</Text>
           <TextInput
+            ref={inputRef}
             style={[styles.input, styles.inputMultiline]}
             value={caption}
             onChangeText={setCaption}
-            placeholder="Write a description..."
+            onSelectionChange={onSelectionChange}
+            placeholder="Write a description... Use @ to tag people"
             placeholderTextColor={palette.textMuted}
             multiline
             maxLength={LIMITS.videoDescription}
           />
           <CharCounter value={caption} max={LIMITS.videoDescription} />
+          <MentionSuggestions suggestions={suggestions} onPick={pick} style={styles.suggestions} />
 
           <Text style={styles.label}>Dance style</Text>
           <View style={styles.chipRow}>
@@ -450,6 +463,7 @@ function createStyles(p: Palette) {
       color: p.text,
       marginBottom: 20,
     },
+    suggestions: { width: "100%", marginTop: 6 },
     inputMultiline: { minHeight: 70, textAlignVertical: "top" },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, width: "100%", marginBottom: 20 },
     chip: { backgroundColor: p.card, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 18 },

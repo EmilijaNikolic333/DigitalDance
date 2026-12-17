@@ -25,6 +25,7 @@ import type { ExperienceLevel } from "@/lib/database.types";
 import { isValidWebsite, LIMITS } from "@/lib/field-limits";
 import { DANCE_STYLES, EXPERIENCE_LEVELS } from "@/lib/profile-options";
 import type { Palette } from "@/lib/theme";
+import { cleanUsername, getUsernameError, USERNAME_TAKEN } from "@/lib/username";
 import { changePassword } from "@/services/auth";
 import { getOwnProfile, updateOwnProfile, uploadAvatar } from "@/services/profiles";
 import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
@@ -38,6 +39,7 @@ export default function EditProfileScreen() {
   const [localImageUri, setLocalImageUri] = useState<string | null>(null);
 
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [city, setCity] = useState("");
 
   // dancer fields
@@ -75,6 +77,7 @@ export default function EditProfileScreen() {
         setIsOrganizer(profile.is_organizer);
         setAvatarUrl(profile.avatar_url);
         setName(profile.full_name ?? "");
+        setUsername(profile.username ?? "");
         setCity(profile.city ?? "");
         setBio(profile.bio ?? "");
         setDanceStyles(profile.dance_styles ?? []);
@@ -130,6 +133,11 @@ export default function EditProfileScreen() {
       setError("Name can't be empty.");
       return;
     }
+    const usernameError = getUsernameError(username);
+    if (usernameError) {
+      setError(usernameError);
+      return;
+    }
     if (!isDancer && !isOrganizer) {
       setError("Choose at least one: dancer or organizer.");
       return;
@@ -161,6 +169,7 @@ export default function EditProfileScreen() {
 
     const { error: updateError } = await updateOwnProfile({
       full_name: name.trim(),
+      username,
       city: city.trim(),
       is_dancer: isDancer,
       is_organizer: isOrganizer,
@@ -185,7 +194,9 @@ export default function EditProfileScreen() {
     setSaving(false);
 
     if (updateError) {
-      setError(updateError.message);
+      // 23505 = unique violation: someone else has this username.
+      const taken = "code" in updateError && updateError.code === "23505";
+      setError(taken ? USERNAME_TAKEN : updateError.message);
       return;
     }
 
@@ -280,6 +291,15 @@ export default function EditProfileScreen() {
           </Pressable>
 
           <Field label="Name" value={name} onChangeText={setName} max={LIMITS.name} palette={palette} />
+          <Field
+            label="Username"
+            value={username}
+            onChangeText={(value) => setUsername(cleanUsername(value))}
+            max={LIMITS.username}
+            placeholder="e.g. ana_petrovic"
+            autoCapitalize="none"
+            palette={palette}
+          />
           <Field label="City" value={city} onChangeText={setCity} max={LIMITS.city} placeholder="e.g. Belgrade" palette={palette} />
 
           <Text style={styles.label}>I am a...</Text>
@@ -449,10 +469,11 @@ interface FieldProps {
   multiline?: boolean;
   placeholder?: string;
   keyboardType?: "default" | "url";
+  autoCapitalize?: "none" | "sentences";
   palette: Palette;
 }
 
-function Field({ label, value, onChangeText, max, multiline, placeholder, keyboardType, palette }: FieldProps) {
+function Field({ label, value, onChangeText, max, multiline, placeholder, keyboardType, autoCapitalize, palette }: FieldProps) {
   return (
     <View style={fieldStyles.fieldWrapper}>
       <Text style={[fieldStyles.label, { color: palette.text }]}>{label}</Text>
@@ -469,7 +490,8 @@ function Field({ label, value, onChangeText, max, multiline, placeholder, keyboa
         multiline={multiline}
         maxLength={max}
         keyboardType={keyboardType}
-        autoCapitalize={keyboardType === "url" ? "none" : "sentences"}
+        autoCapitalize={autoCapitalize ?? (keyboardType === "url" ? "none" : "sentences")}
+        autoCorrect={autoCapitalize === "none" ? false : undefined}
       />
       {max ? (
         <Text style={[fieldStyles.counter, { color: palette.textMuted }]}>

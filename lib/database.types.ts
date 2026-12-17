@@ -26,7 +26,16 @@ export type NotificationType =
   | "new_save"
   | "new_applicant"
   | "new_repost"
-  | "rate_reminder";
+  | "rate_reminder"
+  | "comment_mention"
+  | "video_mention";
+
+/** A person tagged as "@username" in a comment or a video description. */
+export interface Mention {
+  id: string;
+  /** Their username when they were tagged - the text contains it as "@name". */
+  name: string;
+}
 
 export interface Profile {
   id: string;
@@ -36,6 +45,8 @@ export interface Profile {
   is_dancer: boolean;
   is_organizer: boolean;
   full_name: string | null;
+  // jedinstveno, mala slova - koristi se za tagovanje (@username) i pretragu
+  username: string;
   city: string | null;
   avatar_url: string | null;
   bio: string | null;
@@ -63,6 +74,8 @@ export interface Video {
   song_title: string | null;
   song_artist: string | null;
   song_preview_url: string | null;
+  // tagovani ljudi u opisu
+  mentions: Mention[] | null;
   is_hidden: boolean;
   created_at: string;
 }
@@ -100,6 +113,7 @@ export interface Comment {
   video_id: string;
   user_id: string;
   text: string;
+  mentions: Mention[] | null;
   created_at: string;
   parent_comment_id: string | null;
 }

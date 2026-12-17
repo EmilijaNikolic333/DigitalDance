@@ -12,13 +12,15 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  type TextInputInstance,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
+import { MentionSuggestions } from "@/components/mention-suggestions";
+import { MentionText } from "@/components/mention-text";
 import { useTheme } from "@/contexts/theme-context";
+import { useMentionInput } from "@/hooks/use-mention-input";
 import { LIMITS } from "@/lib/field-limits";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
@@ -58,7 +60,6 @@ export function VideoCommentsSheet({
 }: VideoCommentsSheetProps) {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ThreadedComment>>(null);
-  const inputRef = useRef<TextInputInstance>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Only set when this sheet is opened from a /user/[id] profile screen - lets us avoid
@@ -72,6 +73,11 @@ export function VideoCommentsSheet({
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   const [text, setText] = useState("");
+  const { inputRef, onSelectionChange, suggestions, pick } = useMentionInput(
+    text,
+    setText,
+    LIMITS.comment
+  );
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
@@ -165,7 +171,13 @@ export function VideoCommentsSheet({
           </Pressable>
           <Text style={styles.commentTime}>{formatCommentTime(item.created_at)}</Text>
         </View>
-        <Text style={styles.commentText}>{item.text}</Text>
+        <MentionText
+          style={styles.commentText}
+          mentionStyle={styles.mention}
+          text={item.text}
+          mentions={item.mentions}
+          onPressMention={openAuthorProfile}
+        />
         <Pressable
           onPress={() => startReply({ parentCommentId: topLevelId, authorName: item.author?.full_name || "them" })}
           hitSlop={6}
@@ -234,6 +246,8 @@ export function VideoCommentsSheet({
             </View>
           ) : null}
 
+          <MentionSuggestions suggestions={suggestions} onPick={pick} style={styles.suggestions} />
+
           <View
             style={[
               styles.inputRow,
@@ -245,6 +259,7 @@ export function VideoCommentsSheet({
               style={styles.input}
               value={text}
               onChangeText={setText}
+              onSelectionChange={onSelectionChange}
               placeholder={replyTarget ? `Reply to ${replyTarget.authorName}...` : "Add a comment..."}
               placeholderTextColor={palette.textMuted}
               multiline
@@ -307,6 +322,8 @@ function createStyles(p: Palette) {
     commentName: { fontSize: 13, fontWeight: "700", color: p.text },
     commentTime: { fontSize: 11, color: p.textMuted },
     commentText: { fontSize: 14, color: p.text, marginTop: 2, lineHeight: 19 },
+    mention: { color: p.accent, fontWeight: "700" },
+    suggestions: { marginHorizontal: 16, marginBottom: 8 },
     replyButton: { fontSize: 12, fontWeight: "700", color: p.accent, marginTop: 4 },
     error: { color: "#D0342C", fontSize: 12, textAlign: "center", paddingHorizontal: 16, marginBottom: 6 },
     replyBanner: {

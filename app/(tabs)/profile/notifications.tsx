@@ -28,6 +28,8 @@ const ICON_BY_TYPE: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
   new_applicant: "person",
   new_repost: "repeat",
   rate_reminder: "star",
+  comment_mention: "at",
+  video_mention: "at",
 };
 
 function formatNotificationTime(iso: string) {
@@ -121,13 +123,17 @@ export default function NotificationsScreen() {
         });
         break;
       }
-      case "new_comment": {
+      case "new_comment":
+      case "comment_mention":
+      case "video_mention": {
         const video = await getVideoById(notification.reference_id);
-        // Open the video with its comments already showing, so it's clear which video the comment was on.
+        // For a comment, open the video with its comments already showing, so it's clear which video it was on.
         if (video) {
           router.push({
             pathname: "/(tabs)/profile/watch",
-            params: { url: video.video_url, videoId: video.id, ownerId: video.user_id, showComments: "1" },
+            params: { url: video.video_url, videoId: video.id, ownerId: video.user_id,
+              ...(notification.type === "video_mention" ? null : { showComments: "1" }),
+            },
           });
         }
         break;
