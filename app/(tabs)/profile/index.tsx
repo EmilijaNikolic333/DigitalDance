@@ -1159,9 +1159,9 @@ function createStyles(p: Palette) {
       paddingHorizontal: 20,
       paddingBottom: 24,
       // Light lilac panel (the accent colour, mostly transparent) so the info stands apart.
-      backgroundColor: "rgba(192, 107, 228, 0.08)",
+      backgroundColor: "rgba(192, 107, 228, 0.04)",
       borderWidth: 1.5,
-      borderColor: "rgba(192, 107, 228, 0.22)",
+      borderColor: "rgba(192, 107, 228, 0.15)",
       borderRadius: 24,
       position: "sticky" as "relative",
       top: 0,
