@@ -168,7 +168,9 @@ function createStyles(p: Palette) {
   return StyleSheet.create({
     videoCard: {
       width: "100%",
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 16,
       marginTop: 14,
       overflow: "hidden",

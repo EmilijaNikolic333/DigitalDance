@@ -25,7 +25,7 @@ import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
-import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_STYLE } from "@/lib/application-status";
+import { APPLICATION_STATUS_ICON, APPLICATION_STATUS_LABEL, getApplicationStatusColor } from "@/lib/application-status";
 import type { Applicant } from "@/lib/database.types";
 import { isEventPast } from "@/lib/event-dates";
 import { LIMITS } from "@/lib/field-limits";
@@ -300,11 +300,11 @@ export default function EventDetailScreen() {
           <>
             <View style={styles.appliedBadge}>
               <Ionicons
-                name={APPLICATION_STATUS_STYLE[myApplication.status].icon}
+                name={APPLICATION_STATUS_ICON[myApplication.status]}
                 size={18}
-                color={APPLICATION_STATUS_STYLE[myApplication.status].color}
+                color={getApplicationStatusColor(myApplication.status, palette)}
               />
-              <Text style={[styles.appliedText, { color: APPLICATION_STATUS_STYLE[myApplication.status].color }]}>
+              <Text style={[styles.appliedText, { color: getApplicationStatusColor(myApplication.status, palette) }]}>
                 {APPLICATION_STATUS_LABEL[myApplication.status]}
               </Text>
             </View>

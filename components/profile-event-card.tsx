@@ -7,6 +7,7 @@ import { ShareToSheet } from "@/components/share-to-sheet";
 import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import type { Event } from "@/lib/database.types";
 import type { Palette } from "@/lib/theme";
 import { toggleRepostEvent } from "@/services/reposted-events";
@@ -59,6 +60,8 @@ export function ProfileEventCard({
   const [showShare, setShowShare] = useState(false);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const metaColor = isApplied ? palette.appliedText : palette.textMuted;
+  const desktop = useIsDesktop();
 
   const handleToggleSave = async () => {
     const nextSaved = !saved;
@@ -85,31 +88,31 @@ export function ProfileEventCard({
   };
 
   return (
-    <CardWrapper style={[styles.card, isApplied && styles.cardApplied]} onPress={onPress}>
-      <View style={styles.row}>
-        <View style={styles.cover}>
+    <CardWrapper style={[styles.card, desktop && styles.cardDesktop, isApplied && styles.cardApplied]} onPress={onPress}>
+      <View style={[styles.row, desktop && styles.rowDesktop]}>
+        <View style={[styles.cover, desktop && styles.coverDesktop]}>
           {event.cover_image_url ? (
             <Image source={{ uri: event.cover_image_url }} style={styles.coverImage} contentFit="cover" />
           ) : (
             <Ionicons name="calendar" size={22} color="#fff" />
           )}
         </View>
-        <View style={styles.info}>
-          <Text style={styles.title} numberOfLines={1}>
+        <View style={[styles.info, desktop && styles.infoDesktop]}>
+          <Text style={[styles.title, desktop && styles.titleDesktop, isApplied && styles.textApplied]} numberOfLines={1}>
             {event.title}
           </Text>
           <View style={styles.metaRow}>
-            <Ionicons name="calendar-outline" size={12} color={palette.textMuted} />
-            <Text style={styles.metaText}>{formatEventDate(event.event_date)}</Text>
+            <Ionicons name="calendar-outline" size={desktop ? 15 : 12} color={metaColor} />
+            <Text style={[styles.metaText, desktop && styles.metaTextDesktop, isApplied && styles.textApplied]}>{formatEventDate(event.event_date)}</Text>
           </View>
           {event.city ? (
             <View style={styles.metaRow}>
-              <Ionicons name="location-outline" size={12} color={palette.textMuted} />
-              <Text style={styles.metaText}>{event.city}</Text>
+              <Ionicons name="location-outline" size={desktop ? 15 : 12} color={metaColor} />
+              <Text style={[styles.metaText, desktop && styles.metaTextDesktop, isApplied && styles.textApplied]}>{event.city}</Text>
             </View>
           ) : null}
           {event.price !== null ? (
-            <Text style={styles.price}>{event.price === 0 ? "Free" : `${event.price} din`}</Text>
+            <Text style={[styles.price, desktop && styles.metaTextDesktop, isApplied && styles.textApplied]}>{event.price === 0 ? "Free" : `${event.price} din`}</Text>
           ) : null}
         </View>
 
@@ -169,12 +172,15 @@ function createStyles(p: Palette) {
   return StyleSheet.create({
     card: {
       width: "100%",
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 16,
       padding: 10,
       marginTop: 14,
     },
-    cardApplied: { backgroundColor: p.gradient[1] },
+    cardApplied: { backgroundColor: p.appliedBg, borderColor: p.appliedBg },
+    textApplied: { color: p.appliedText },
     row: {
       flexDirection: "row",
       gap: 12,
@@ -216,5 +222,12 @@ function createStyles(p: Palette) {
       borderRadius: 14,
     },
     applicationsButtonText: { color: p.buttonText, fontSize: 12, fontWeight: "700" },
+    // Website desktop layout (see useIsDesktop); never used on phones.
+    cardDesktop: { padding: 16, borderRadius: 20, marginTop: 16 },
+    rowDesktop: { gap: 18 },
+    coverDesktop: { width: 112, height: 112, borderRadius: 16 },
+    infoDesktop: { gap: 6 },
+    titleDesktop: { fontSize: 18 },
+    metaTextDesktop: { fontSize: 14 },
   });
 }

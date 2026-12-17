@@ -37,6 +37,7 @@ export function EventCard({ event, onPress, isApplied, isSaved, isReposted }: Ev
   const [showShare, setShowShare] = useState(false);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const metaColor = isApplied ? palette.appliedText : palette.textMuted;
 
   const handleToggleSave = async () => {
     const nextSaved = !saved;
@@ -73,21 +74,21 @@ export function EventCard({ event, onPress, isApplied, isSaved, isReposted }: Ev
       </View>
 
       <View style={styles.info}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={[styles.title, isApplied && styles.textApplied]} numberOfLines={1}>
           {event.title}
         </Text>
-        <Text style={styles.description} numberOfLines={2}>
+        <Text style={[styles.description, isApplied && styles.textApplied]} numberOfLines={2}>
           {event.description}
         </Text>
 
         <View style={styles.metaRow}>
-          <Ionicons name="calendar-outline" size={13} color={palette.textMuted} />
-          <Text style={styles.metaText}>{formatEventDate(event.event_date)}</Text>
+          <Ionicons name="calendar-outline" size={13} color={metaColor} />
+          <Text style={[styles.metaText, isApplied && styles.textApplied]}>{formatEventDate(event.event_date)}</Text>
         </View>
         {event.city ? (
           <View style={styles.metaRow}>
-            <Ionicons name="location-outline" size={13} color={palette.textMuted} />
-            <Text style={styles.metaText} numberOfLines={1}>
+            <Ionicons name="location-outline" size={13} color={metaColor} />
+            <Text style={[styles.metaText, isApplied && styles.textApplied]} numberOfLines={1}>
               {event.city}
             </Text>
           </View>
@@ -118,13 +119,16 @@ function createStyles(p: Palette) {
     card: {
       flexDirection: "row",
       width: "100%",
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 16,
       padding: 10,
       marginBottom: 14,
       gap: 12,
     },
-    cardApplied: { backgroundColor: p.gradient[1] },
+    cardApplied: { backgroundColor: p.appliedBg, borderColor: p.appliedBg },
+    textApplied: { color: p.appliedText },
     cover: {
       width: 80,
       height: 100,

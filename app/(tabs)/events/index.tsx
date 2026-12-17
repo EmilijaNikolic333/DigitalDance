@@ -200,11 +200,13 @@ export default function EventsListScreen() {
             markedDates={markedDates}
             onDayPress={(day: DateData) => setSelectedDate((current) => (current === day.dateString ? null : day.dateString))}
             theme={{
-              backgroundColor: palette.card,
-              calendarBackground: palette.card,
+              backgroundColor: palette.raisedCard,
+              calendarBackground: palette.raisedCard,
               textSectionTitleColor: palette.textMuted,
               dayTextColor: palette.text,
-              todayTextColor: palette.accent,
+              todayTextColor: darkMode ? "#EDB5FF" : palette.accent,
+              // Days of the neighbouring months: fainter than the rest, also in dark mode.
+              ...(darkMode ? { textDisabledColor: "#8570B5" } : null),
               monthTextColor: palette.text,
               arrowColor: palette.text,
               selectedDayBackgroundColor: palette.selectedBg,
@@ -351,9 +353,9 @@ function createStyles(p: Palette) {
       borderRadius: 20,
       overflow: "hidden",
       marginBottom: 20,
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
       borderWidth: 3,
-      borderColor: p.card,
+      borderColor: p.raisedCardBorder,
     },
     calendarEmptyText: { fontSize: 13, color: p.textMuted, textAlign: "center", paddingVertical: 16 },
     calendarEventsList: { padding: 12, paddingTop: 0, gap: 8 },
