@@ -37,6 +37,8 @@ interface VideoCommentsSheetProps {
   onClose: () => void;
   onCommentAdded: () => void;
   videoOwnerId?: string;
+  /** Set for website visitors: they can read, and this is called when they want to write or open a profile. */
+  onNeedsAccount?: () => void;
 }
 
 interface ReplyTarget {
@@ -60,6 +62,7 @@ export function VideoCommentsSheet({
   onClose,
   onCommentAdded,
   videoOwnerId,
+  onNeedsAccount,
 }: VideoCommentsSheetProps) {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ThreadedComment>>(null);
@@ -166,7 +169,14 @@ export function VideoCommentsSheet({
 
   const totalCount = comments.reduce((sum, c) => sum + 1 + c.replies.length, 0);
 
+  // The sheet closes first, because the prompt to join is a window of its own.
+  const askToJoin = () => {
+    onClose();
+    onNeedsAccount?.();
+  };
+
   const openAuthorProfile = (userId: string) => {
+    if (onNeedsAccount) return askToJoin();
     onClose();
     goToUserProfile(userId, currentUserId, viewingProfileId);
   };
@@ -197,7 +207,10 @@ export function VideoCommentsSheet({
           />
         )}
         <Pressable
-          onPress={() => startReply({ parentCommentId: topLevelId, authorName: item.author?.full_name || "them" })}
+          onPress={() =>
+            onNeedsAccount
+              ? askToJoin()
+              : startReply({ parentCommentId: topLevelId, authorName: item.author?.full_name || "them" })}
           hitSlop={6}
         >
           <Text style={styles.replyButton}>Reply</Text>
@@ -264,38 +277,48 @@ export function VideoCommentsSheet({
             </View>
           ) : null}
 
-          <MentionSuggestions suggestions={suggestions} onPick={pick} style={styles.suggestions} />
+          {onNeedsAccount ? (
+            <View style={[styles.inputRow, { paddingBottom: insets.bottom + 10 }]}>
+              <Pressable style={styles.joinButton} onPress={askToJoin} accessibilityRole="button">
+                <Text style={styles.joinButtonText}>Log in or sign up to comment</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <MentionSuggestions suggestions={suggestions} onPick={pick} style={styles.suggestions} />
 
-          <View
-            style={[
-              styles.inputRow,
-              { paddingBottom: keyboardVisible ? 10 : insets.bottom + 10 },
-            ]}
-          >
-            <GifButton onPick={(gif) => send(gif.sticker ? "Sticker" : "GIF", gif)} disabled={sending} />
-            <TextInput
-              ref={inputRef}
-              style={styles.input}
-              value={text}
-              onChangeText={setText}
-              onSelectionChange={onSelectionChange}
-              placeholder={replyTarget ? `Reply to ${replyTarget.authorName}...` : "Add a comment..."}
-              placeholderTextColor={palette.textMuted}
-              multiline
-              maxLength={LIMITS.comment}
-            />
-            <Pressable
-              style={[styles.sendButton, !text.trim() && styles.sendButtonDisabled]}
-              onPress={handleSend}
-              disabled={sending || !text.trim()}
-            >
-              {sending ? (
-                <ActivityIndicator color="#fff" size="small" />
-              ) : (
-                <Ionicons name="send" size={16} color="#fff" />
-              )}
-            </Pressable>
-          </View>
+              <View
+                style={[
+                  styles.inputRow,
+                  { paddingBottom: keyboardVisible ? 10 : insets.bottom + 10 },
+                ]}
+              >
+                <GifButton onPick={(gif) => send(gif.sticker ? "Sticker" : "GIF", gif)} disabled={sending} />
+                <TextInput
+                  ref={inputRef}
+                  style={styles.input}
+                  value={text}
+                  onChangeText={setText}
+                  onSelectionChange={onSelectionChange}
+                  placeholder={replyTarget ? `Reply to ${replyTarget.authorName}...` : "Add a comment..."}
+                  placeholderTextColor={palette.textMuted}
+                  multiline
+                  maxLength={LIMITS.comment}
+                />
+                <Pressable
+                  style={[styles.sendButton, !text.trim() && styles.sendButtonDisabled]}
+                  onPress={handleSend}
+                  disabled={sending || !text.trim()}
+                >
+                  {sending ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                  ) : (
+                    <Ionicons name="send" size={16} color="#fff" />
+                  )}
+                </Pressable>
+              </View>
+            </>
+          )}
         </KeyboardAvoidingView>
       </View>
     </Modal>
@@ -386,6 +409,8 @@ function createStyles(p: Palette) {
       alignItems: "center",
       justifyContent: "center",
     },
+    joinButton: { flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 22, backgroundColor: p.buttonBg },
+    joinButtonText: { color: p.buttonText, fontWeight: "700", fontSize: 14 },
     sendButtonDisabled: { opacity: 0.5 },
   });
 }

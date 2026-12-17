@@ -398,6 +398,9 @@ export default function NewVideoScreen() {
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
+          <Text style={styles.visibilityNote}>
+            Your video will be visible to everyone, including visitors without an account.
+          </Text>
           <Pressable style={styles.postButton} onPress={handlePost} disabled={posting}>
             {posting ? <ActivityIndicator color="#fff" /> : <Text style={styles.postButtonText}>Post video</Text>}
           </Pressable>
@@ -525,6 +528,7 @@ function createStyles(p: Palette) {
     songInfo: { flex: 1 },
     songTitle: { fontSize: 13, fontWeight: "700", color: p.text },
     songArtist: { fontSize: 12, color: p.textMuted },
+    visibilityNote: { fontSize: 12, color: p.textMuted, textAlign: "center", marginTop: 10 },
     postButton: {
       marginTop: 10,
       backgroundColor: p.buttonBg,

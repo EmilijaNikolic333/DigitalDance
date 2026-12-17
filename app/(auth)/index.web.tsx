@@ -12,7 +12,7 @@ import type { Palette } from "@/lib/theme";
 /**
  * Website onboarding: the first page for anyone who isn't logged in, also right after logging
  * out. Same content as the app's (auth)/index.tsx, side by side in a wide window, plus a way to
- * the public events. The mobile app keeps using (auth)/index.tsx.
+ * the public Spotlight and events. The mobile app keeps using (auth)/index.tsx.
  */
 export default function WebOnboardingScreen() {
   const { palette, darkMode } = useTheme();
@@ -62,9 +62,17 @@ export default function WebOnboardingScreen() {
             </Pressable>
           </View>
 
-          <Pressable onPress={() => router.push("/explore")} accessibilityRole="link" hitSlop={8}>
-            <Text style={styles.browse}>Browse events without an account</Text>
-          </Pressable>
+          <View style={styles.browseBox}>
+            <Text style={styles.browseTitle}>Or look around without an account</Text>
+            <View style={styles.browseLinks}>
+              <Pressable onPress={() => router.push("/explore/spotlight")} accessibilityRole="link" hitSlop={8}>
+                <Text style={styles.browse}>Watch videos</Text>
+              </Pressable>
+              <Pressable onPress={() => router.push("/explore")} accessibilityRole="link" hitSlop={8}>
+                <Text style={styles.browse}>Browse events</Text>
+              </Pressable>
+            </View>
+          </View>
         </View>
 
         {desktop ? dancer : null}
@@ -109,6 +117,9 @@ function createStyles(p: Palette) {
       borderRadius: 28,
     },
     secondaryText: { color: p.text, fontWeight: "700", fontSize: 16 },
+    browseBox: { alignItems: "center", gap: 10 },
+    browseTitle: { color: p.text, fontSize: 14, opacity: 0.8 },
+    browseLinks: { flexDirection: "row", gap: 28 },
     browse: { color: p.text, fontWeight: "700", fontSize: 14, textDecorationLine: "underline" },
   });
 }

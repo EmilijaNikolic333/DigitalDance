@@ -31,6 +31,11 @@ interface VideoFeedItemProps {
   initialShowComments?: boolean;
   /** "cover" fills the screen (the phone app); "contain" shows the whole video (the website). */
   contentFit?: "cover" | "contain";
+  /**
+   * Set for website visitors without an account: called instead of liking, saving, following,
+   * commenting, sharing or opening a profile. Watching and reading comments still work.
+   */
+  onNeedsAccount?: () => void;
 }
 
 /** Players are imperative native objects; their props are set from effects through this helper. */
@@ -45,7 +50,14 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function VideoFeedItem({ video, height, active, initialShowComments, contentFit = "cover" }: VideoFeedItemProps) {
+export function VideoFeedItem({
+  video,
+  height,
+  active,
+  initialShowComments,
+  contentFit = "cover",
+  onNeedsAccount,
+}: VideoFeedItemProps) {
   const [muted, setMuted] = useState(false);
   const [displayedViews, setDisplayedViews] = useState(video.views_count);
   const [expanded, setExpanded] = useState(false);
@@ -132,7 +144,13 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
 
   const toggleMute = () => setMuted((m) => !m);
 
+  const openProfile = (userId: string) => {
+    if (onNeedsAccount) onNeedsAccount();
+    else router.push({ pathname: "/user/[id]", params: { id: userId } });
+  };
+
   const handleToggleLike = async () => {
+    if (onNeedsAccount) return onNeedsAccount();
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikesCount((count) => count + (nextLiked ? 1 : -1));
@@ -148,6 +166,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
   };
 
   const handleToggleSave = async () => {
+    if (onNeedsAccount) return onNeedsAccount();
     const nextSaved = !saved;
     setVideoSaved(video.id, nextSaved);
 
@@ -160,6 +179,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
   };
 
   const handleToggleRepost = async () => {
+    if (onNeedsAccount) return onNeedsAccount();
     const nextReposted = !reposted;
     setVideoReposted(video.id, nextReposted);
 
@@ -172,6 +192,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
   };
 
   const handleToggleFollow = async () => {
+    if (onNeedsAccount) return onNeedsAccount();
     if (!video.author) return;
     const authorId = video.author.id;
 
@@ -209,7 +230,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
         tapTimeoutRef.current = null;
       }
       lastTapRef.current = 0;
-      playHeartBurst();
+      if (!onNeedsAccount) playHeartBurst();
       if (!liked) handleToggleLike();
       return;
     }
@@ -261,7 +282,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
       <View style={styles.rightRail}>
         <View style={styles.avatarWrap}>
           <Pressable
-            onPress={() => video.author && router.push({ pathname: "/user/[id]", params: { id: video.author.id } })}
+            onPress={() => video.author && openProfile(video.author.id)}
             hitSlop={8}
           >
             <Avatar url={video.author?.avatar_url} size={46} />
@@ -288,7 +309,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
         <Pressable style={styles.statItem} onPress={handleToggleRepost} hitSlop={8}>
           <Ionicons name="repeat" size={22} color={reposted ? "#C06BE4" : "#fff"} />
         </Pressable>
-        <Pressable style={styles.statItem} onPress={() => setShowShare(true)} hitSlop={8}>
+        <Pressable style={styles.statItem} onPress={() => (onNeedsAccount ? onNeedsAccount() : setShowShare(true))} hitSlop={8}>
           <Ionicons name="paper-plane-outline" size={22} color="#fff" />
         </Pressable>
       </View>
@@ -301,14 +322,14 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
             numberOfLines={expanded ? undefined : 1}
             text={video.description || video.title}
             mentions={video.mentions}
-            onPressMention={(userId) => router.push({ pathname: "/user/[id]", params: { id: userId } })}
+            onPressMention={openProfile}
           />
           {!expanded && (video.description?.length ?? 0) > 30 ? (
             <Text style={styles.moreText}>more</Text>
           ) : null}
         </Pressable>
         <Pressable
-          onPress={() => video.author && router.push({ pathname: "/user/[id]", params: { id: video.author.id } })}
+          onPress={() => video.author && openProfile(video.author.id)}
           hitSlop={4}
         >
           <Text style={styles.author}>{video.author?.full_name || "Unknown"}</Text>
@@ -344,8 +365,11 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
         onClose={() => setShowComments(false)}
         onCommentAdded={() => setCommentsCount((count) => count + 1)}
         videoOwnerId={video.user_id}
+        onNeedsAccount={onNeedsAccount}
       />
-      <ShareToSheet videoId={video.id} visible={showShare} onClose={() => setShowShare(false)} />
+      {onNeedsAccount ? null : (
+        <ShareToSheet videoId={video.id} visible={showShare} onClose={() => setShowShare(false)} />
+      )}
     </View>
   );
 }
