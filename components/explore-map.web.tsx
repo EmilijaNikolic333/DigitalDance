@@ -1,8 +1,11 @@
 import "leaflet/dist/leaflet.css";
+import "@/lib/leaflet-dark.css";
 
 import L from "leaflet";
 import { useEffect, useMemo } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip, useMap } from "react-leaflet";
+
+import { useTheme } from "@/contexts/theme-context";
 
 import type { ExploreMapEvent, ExploreMapProps } from "./explore-map";
 
@@ -41,13 +44,17 @@ function FitToEvents({ events }: { events: ExploreMapEvent[] }) {
 
 /** Public events map for the website: OpenStreetMap tiles, a pin per event. */
 export function ExploreMap({ events, height, onSelect }: ExploreMapProps) {
+  const { darkMode } = useTheme();
   const handlers = useMemo(
     () => new Map(events.map((e) => [e.id, { click: () => onSelect?.(e.id) }])),
     [events, onSelect]
   );
 
   return (
-    <div style={{ height, width: "100%", borderRadius: 20, overflow: "hidden" }}>
+    <div
+      className={darkMode ? "leaflet-dark" : undefined}
+      style={{ height, width: "100%", borderRadius: 20, overflow: "hidden" }}
+    >
       <MapContainer center={DEFAULT_CENTER} zoom={11} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

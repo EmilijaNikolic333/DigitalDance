@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 
+import { EventsCalendar } from "@/components/events-calendar";
 import { ExploreMap, type ExploreMapEvent } from "@/components/explore-map";
 import { SiteHeader } from "@/components/site-header";
 import { useTheme } from "@/contexts/theme-context";
@@ -31,6 +32,7 @@ const DATE_RANGES: { value: DateRange; label: string }[] = [
 
 // Side-by-side list and map from this width up.
 const WIDE_BREAKPOINT = 900;
+const STICKY_MIN_HEIGHT = 860;
 
 function formatEventDate(iso: string) {
   const date = new Date(iso);
@@ -41,12 +43,14 @@ function formatEventDate(iso: string) {
   );
 }
 
-/** Public website home: every active, upcoming event as a list and on a map, with filters. */
+/** Public website home: every active, upcoming event as a list, in a calendar and on a map, with filters. */
 export default function ExploreScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wide = width >= WIDE_BREAKPOINT;
+  // The calendar and map stay in view while the list scrolls, if the window fits them both.
+  const stickySide = height >= STICKY_MIN_HEIGHT;
 
   const [danceStyle, setDanceStyle] = useState<string | null>(null);
   const [city, setCity] = useState("");
@@ -192,7 +196,8 @@ export default function ExploreScreen() {
     </View>
   );
 
-  const map = <ExploreMap events={mapEvents} height={wide ? 620 : 300} onSelect={openEvent} />;
+  const map = <ExploreMap events={mapEvents} height={wide ? 360 : 300} onSelect={openEvent} />;
+  const calendar = <EventsCalendar events={events} onSelect={openEvent} />;
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
@@ -209,13 +214,17 @@ export default function ExploreScreen() {
           {wide ? (
             <View style={styles.columns}>
               <View style={styles.listColumn}>{list}</View>
-              <View style={styles.mapColumn}>{map}</View>
+              <View style={[styles.sideColumn, stickySide && styles.sideColumnSticky]}>
+                {calendar}
+                {map}
+              </View>
             </View>
           ) : (
-            <>
+            <View style={styles.stacked}>
               {map}
+              {calendar}
               {list}
-            </>
+            </View>
           )}
         </View>
       </ScrollView>
@@ -251,7 +260,9 @@ function createStyles(p: Palette) {
     clearText: { color: p.accent, fontWeight: "700" },
     columns: { flexDirection: "row", gap: 24, alignItems: "flex-start" },
     listColumn: { flex: 1 },
-    mapColumn: { flex: 1, position: "sticky" as "relative", top: 16 },
+    sideColumn: { flex: 1, gap: 20 },
+    sideColumnSticky: { position: "sticky" as "relative", top: 16 },
+    stacked: { gap: 20 },
     list: { gap: 14, marginTop: 4 },
     count: { color: p.text, fontWeight: "700", marginBottom: 2 },
     card: { flexDirection: "row", backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder, borderRadius: 18, overflow: "hidden" },

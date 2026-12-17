@@ -1,0 +1,29 @@
+/* Website maps in dark mode. OpenStreetMap only has light tiles, so they are inverted here;
+   the pins sit in another layer and keep their colors. Put .leaflet-dark on the map's parent. */
+.leaflet-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+
+.leaflet-dark .leaflet-container {
+  background: #1c1235;
+}
+
+.leaflet-dark .leaflet-bar a,
+.leaflet-dark .leaflet-tooltip {
+  background: #2e2150;
+  border-color: #573f8c;
+  color: #fff;
+}
+
+.leaflet-dark .leaflet-tooltip-top::before {
+  border-top-color: #2e2150;
+}
+
+.leaflet-dark .leaflet-control-attribution {
+  background: rgba(28, 18, 53, 0.8);
+  color: #d6c6f0;
+}
+
+.leaflet-dark .leaflet-control-attribution a {
+  color: #a5cdff;
+}

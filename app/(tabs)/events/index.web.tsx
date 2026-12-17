@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 
+import { EventsCalendar } from "@/components/events-calendar";
 import { ExploreMap, type ExploreMapEvent } from "@/components/explore-map";
 import { useTheme } from "@/contexts/theme-context";
 import { EVENT_TYPE_LABEL } from "@/lib/event-types";
@@ -39,6 +40,7 @@ const DATE_RANGES: { value: DateRange; label: string; days?: number }[] = [
 ];
 
 const WIDE_BREAKPOINT = 900;
+const STICKY_MIN_HEIGHT = 860;
 
 function formatEventDate(iso: string) {
   const date = new Date(iso);
@@ -65,14 +67,16 @@ function matchesFilters(event: EventWithOrganizer, danceStyle: string | null, ci
 
 /**
  * Website Events tab for logged-in users, in the same desktop layout as the public page:
- * filters on top, the list on the left and the map on the right. Clicking an event opens the
+ * filters on top, the list on the left, the calendar and map on the right. Clicking an event opens the
  * full event page (apply, save, share). The mobile app uses index.tsx (calendar + map).
  */
 export default function EventsWebScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wide = width >= WIDE_BREAKPOINT;
+  // The calendar and map stay in view while the list scrolls, if the window fits them both.
+  const stickySide = height >= STICKY_MIN_HEIGHT;
 
   const [tab, setTab] = useState<EventsTab>("all");
   const [danceStyle, setDanceStyle] = useState<string | null>(null);
@@ -280,7 +284,8 @@ export default function EventsWebScreen() {
     </View>
   );
 
-  const map = <ExploreMap events={mapEvents} height={wide ? 620 : 300} onSelect={openEvent} />;
+  const map = <ExploreMap events={mapEvents} height={wide ? 360 : 300} onSelect={openEvent} />;
+  const calendar = <EventsCalendar events={shown} onSelect={openEvent} />;
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
@@ -294,13 +299,17 @@ export default function EventsWebScreen() {
           {wide ? (
             <View style={styles.columns}>
               <View style={styles.listColumn}>{list}</View>
-              <View style={styles.mapColumn}>{map}</View>
+              <View style={[styles.sideColumn, stickySide && styles.sideColumnSticky]}>
+                {calendar}
+                {map}
+              </View>
             </View>
           ) : (
-            <>
+            <View style={styles.stacked}>
               {map}
+              {calendar}
               {list}
-            </>
+            </View>
           )}
         </View>
       </ScrollView>
@@ -343,7 +352,9 @@ function createStyles(p: Palette) {
     clearText: { color: p.accent, fontWeight: "700" },
     columns: { flexDirection: "row", gap: 24, alignItems: "flex-start" },
     listColumn: { flex: 1 },
-    mapColumn: { flex: 1, position: "sticky" as "relative", top: 16 },
+    sideColumn: { flex: 1, gap: 20 },
+    sideColumnSticky: { position: "sticky" as "relative", top: 16 },
+    stacked: { gap: 20 },
     list: { gap: 14, marginTop: 4 },
     count: { color: p.text, fontWeight: "700", marginBottom: 2 },
     card: {

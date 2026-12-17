@@ -21,3 +21,18 @@ Alert.alert = (title: string, message?: string, buttons?: AlertButton[]) => {
   if (window.confirm(text)) action?.onPress?.();
   else cancel.onPress?.();
 };
+
+/**
+ * The tab icon is the onboarding dancer without a background: dark blue (app.json favicon) in a
+ * light browser, light blue (public/favicon-dark.png) in a dark one, so it stands out on both.
+ */
+if (typeof document !== "undefined") {
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  const lightHref = icon?.href;
+  const darkBrowser = window.matchMedia("(prefers-color-scheme: dark)");
+  const updateIcon = () => {
+    if (icon && lightHref) icon.href = darkBrowser.matches ? "/favicon-dark.png" : lightHref;
+  };
+  updateIcon();
+  darkBrowser.addEventListener("change", updateIcon);
+}
