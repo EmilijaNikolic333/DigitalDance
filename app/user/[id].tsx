@@ -631,7 +631,7 @@ function createStyles(p: Palette) {
       flexDirection: "row",
       alignItems: "flex-start",
       // Space between the profile panel and the tabs.
-      gap: 64,
+      gap: 96,
       width: "100%",
       maxWidth: 1200,
       alignSelf: "center",
@@ -644,8 +644,10 @@ function createStyles(p: Palette) {
       paddingTop: 56,
       paddingHorizontal: 20,
       paddingBottom: 24,
+      // Light lilac panel (the accent colour, mostly transparent) so the info stands apart.
+      backgroundColor: "rgba(192, 107, 228, 0.16)",
       borderWidth: 1.5,
-      borderColor: "rgba(192, 107, 228, 0.35)",
+      borderColor: "rgba(192, 107, 228, 0.3)",
       borderRadius: 24,
       position: "sticky" as "relative",
       top: 0,
