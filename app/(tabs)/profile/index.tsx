@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
+import { DesktopColumn } from "@/components/desktop-column";
 import { Avatar } from "@/components/avatar";
 import { EventRatingCard } from "@/components/event-rating-card";
 import { FollowListSheet } from "@/components/follow-list-sheet";
@@ -16,6 +17,7 @@ import { RateSheet } from "@/components/rate-sheet";
 import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import type { EventRating, Profile } from "@/lib/database.types";
 import { getPalette, type Palette } from "@/lib/theme";
 import { createChannel, supabase } from "@/lib/supabase";
@@ -95,6 +97,8 @@ export default function ProfileScreen() {
   const { isVideoSaved, isEventSaved } = useSavedContext();
   const { darkMode, toggleDarkMode, palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  // Website, wide window: profile card on the left, tabs on the right. Always false on phones.
+  const desktop = useIsDesktop();
 
   // Deep-linked from a "rate reminder" notification - jump straight to where the rating UI is,
   // and scroll down to it too (it's well below the profile header/bio). Applied when the
@@ -346,17 +350,18 @@ export default function ProfileScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView ref={scrollViewRef} contentContainerStyle={styles.container}>
+      <ScrollView ref={scrollViewRef} contentContainerStyle={desktop ? styles.desktopContainer : styles.container}>
+        <DesktopColumn desktop={desktop} style={styles.desktopSidebar}>
         {profileError && profile ? (
           <Text style={styles.inlineError}>Couldn&apos;t refresh your profile. Check your connection.</Text>
         ) : null}
 
-        <Pressable style={styles.optionsButton} onPress={() => setShowOptions(true)} hitSlop={12}>
+        <Pressable style={[styles.optionsButton, desktop && styles.desktopCornerButton]} onPress={() => setShowOptions(true)} hitSlop={12}>
           <Ionicons name="ellipsis-horizontal" size={22} color={palette.text} />
         </Pressable>
 
         <Pressable
-          style={styles.notificationsButton}
+          style={[styles.notificationsButton, desktop && styles.desktopCornerButton]}
           onPress={() => router.push("/(tabs)/profile/notifications")}
           hitSlop={12}
         >
@@ -425,11 +430,14 @@ export default function ProfileScreen() {
           </>
         )}
 
+        </DesktopColumn>
+
+        <DesktopColumn desktop={desktop} style={styles.desktopMain}>
         {profileTabs.length > 0 ? (
           <View style={styles.tabsSection} onLayout={(e) => setTabsSectionY(e.nativeEvent.layout.y)}>
-            <View style={styles.sectionDivider} />
+            {desktop ? null : <View style={styles.sectionDivider} />}
 
-            <View style={styles.tagRow}>
+            <View style={[styles.tagRow, desktop && styles.desktopTagRow]}>
               {profileTabs.map((tab) => (
                 <Pressable
                   key={tab.key}
@@ -850,6 +858,7 @@ export default function ProfileScreen() {
             ) : null}
           </View>
         ) : null}
+        </DesktopColumn>
       </ScrollView>
 
       {profile ? (
@@ -1125,5 +1134,29 @@ function createStyles(p: Palette) {
     },
     retryButtonText: { color: p.buttonText, fontWeight: "700", fontSize: 14 },
     inlineError: { fontSize: 12, color: "#D0342C", marginTop: 10, textAlign: "center" },
+    // Website desktop layout (see useIsDesktop); never used on phones.
+    desktopContainer: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 32,
+      width: "100%",
+      maxWidth: 1200,
+      alignSelf: "center",
+      paddingHorizontal: 24,
+      paddingVertical: 32,
+    },
+    desktopSidebar: {
+      width: 380,
+      alignItems: "center",
+      backgroundColor: p.card,
+      borderRadius: 24,
+      padding: 24,
+      paddingTop: 72,
+      position: "sticky" as "relative",
+      top: 24,
+    },
+    desktopCornerButton: { top: 16, backgroundColor: p.gradient[0] },
+    desktopMain: { flex: 1, minWidth: 0 },
+    desktopTagRow: { justifyContent: "flex-start", marginTop: 0 },
   });
 }

@@ -26,6 +26,8 @@ interface VideoFeedItemProps {
   active: boolean;
   /** Opens the comments sheet as soon as this item mounts - e.g. arriving from a "new comment" notification. */
   initialShowComments?: boolean;
+  /** "cover" fills the screen (the phone app); "contain" shows the whole video (the website). */
+  contentFit?: "cover" | "contain";
 }
 
 /** Players are imperative native objects; their props are set from effects through this helper. */
@@ -40,7 +42,7 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function VideoFeedItem({ video, height, active, initialShowComments }: VideoFeedItemProps) {
+export function VideoFeedItem({ video, height, active, initialShowComments, contentFit = "cover" }: VideoFeedItemProps) {
   const [muted, setMuted] = useState(false);
   const [displayedViews, setDisplayedViews] = useState(video.views_count);
   const [expanded, setExpanded] = useState(false);
@@ -234,7 +236,7 @@ export function VideoFeedItem({ video, height, active, initialShowComments }: Vi
   return (
     <View style={[styles.container, { height }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={handleVideoPress}>
-        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={contentFit} nativeControls={false} />
       </Pressable>
 
       {!isPlaying ? (

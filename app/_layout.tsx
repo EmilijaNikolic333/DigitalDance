@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { DarkTheme, DefaultTheme, type Href, router, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
@@ -30,12 +30,16 @@ function RootLayoutContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [isSessionLoaded, setIsSessionLoaded] = useState(false);
   const [needsBiometricUnlock, setNeedsBiometricUnlock] = useState(false);
+  // Website: set when someone logs in during this visit (not when a saved session is restored).
+  const justLoggedInRef = useRef(false);
+  const hadSessionRef = useRef(false);
 
   useEffect(() => {
     // A session restored on cold start belongs to a returning user -> gate it behind
     // biometrics if the device supports it. A session created via onAuthStateChange
     // (fresh login/logout during this run) already proved identity, so it's not gated.
     supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session) hadSessionRef.current = true;
       setSession(data.session);
       setIsSessionLoaded(true);
       syncProfileFromMetadata(data.session);
@@ -45,7 +49,11 @@ function RootLayoutContent() {
       }
     });
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (Platform.OS === 'web' && event === 'SIGNED_IN' && newSession && !hadSessionRef.current) {
+        justLoggedInRef.current = true;
+      }
+      hadSessionRef.current = !!newSession;
       setSession(newSession);
       syncProfileFromMetadata(newSession);
       setNeedsBiometricUnlock(false);
@@ -56,12 +64,15 @@ function RootLayoutContent() {
 
   useNotificationListener(session?.user?.id ?? null);
 
-  // Website: after logging in from a public event page, go back to that event in the app.
-  // Nothing is ever stored on iOS/Android, so this does nothing there.
+  // Website, right after logging in: back to the event they wanted to apply to, or else to
+  // their profile. Neither is ever set on iOS/Android, so this does nothing there.
   useEffect(() => {
     if (!session) return;
     const redirect = takePostLoginRedirect();
+    const loggedInNow = justLoggedInRef.current;
+    justLoggedInRef.current = false;
     if (redirect) router.replace(redirect as Href);
+    else if (loggedInNow) router.replace('/profile');
   }, [session]);
 
   if (!isSessionLoaded) {

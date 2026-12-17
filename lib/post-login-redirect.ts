@@ -13,6 +13,10 @@ export function setPostLoginRedirect(path: string) {
   storage()?.setItem(KEY, path);
 }
 
+export function clearPostLoginRedirect() {
+  storage()?.removeItem(KEY);
+}
+
 /** Returns the saved path once and clears it. */
 export function takePostLoginRedirect(): string | null {
   const s = storage();

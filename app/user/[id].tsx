@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
+import { DesktopColumn } from "@/components/desktop-column";
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
 import { FollowListSheet } from "@/components/follow-list-sheet";
@@ -13,6 +14,7 @@ import { ProfileVideoCard } from "@/components/profile-video-card";
 import { ReportContentSheet } from "@/components/report-content-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import type { Profile } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
@@ -60,6 +62,8 @@ export default function UserProfileScreen() {
   const [showReport, setShowReport] = useState(false);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  // Website, wide window: profile card on the left, tabs on the right. Always false on phones.
+  const desktop = useIsDesktop();
 
   useFocusEffect(
     useCallback(() => {
@@ -251,9 +255,10 @@ export default function UserProfileScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={desktop ? styles.desktopContainer : styles.container}>
+        <DesktopColumn desktop={desktop} style={styles.desktopSidebar}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
-          <Ionicons name="close" size={26} color={palette.text} />
+          <Ionicons name={desktop ? "arrow-back" : "close"} size={26} color={palette.text} />
         </Pressable>
 
         <Pressable onPress={() => setShowOptions(true)} style={styles.optionsButton} hitSlop={12}>
@@ -330,11 +335,14 @@ export default function UserProfileScreen() {
           </>
         ) : null}
 
+        </DesktopColumn>
+
+        <DesktopColumn desktop={desktop} style={styles.desktopMain}>
         {profileTabs.length > 0 ? (
           <>
-            <View style={styles.sectionDivider} />
+            {desktop ? null : <View style={styles.sectionDivider} />}
 
-            <View style={styles.tagRow}>
+            <View style={[styles.tagRow, desktop && styles.desktopTagRow]}>
               {profileTabs.map((tab) => (
                 <Pressable
                   key={tab.key}
@@ -445,6 +453,7 @@ export default function UserProfileScreen() {
             ) : null}
           </>
         ) : null}
+        </DesktopColumn>
       </ScrollView>
 
       <FollowListSheet userId={id} mode="followers" visible={showFollowers} onClose={() => setShowFollowers(false)} />
@@ -617,5 +626,28 @@ function createStyles(p: Palette) {
       borderRadius: 16,
     },
     chipText: { color: p.text, fontSize: 13, fontWeight: "700" },
+    // Website desktop layout (see useIsDesktop); never used on phones.
+    desktopContainer: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 32,
+      width: "100%",
+      maxWidth: 1200,
+      alignSelf: "center",
+      paddingHorizontal: 24,
+      paddingVertical: 32,
+    },
+    desktopSidebar: {
+      width: 380,
+      alignItems: "center",
+      backgroundColor: p.card,
+      borderRadius: 24,
+      padding: 24,
+      paddingTop: 56,
+      position: "sticky" as "relative",
+      top: 24,
+    },
+    desktopMain: { flex: 1, minWidth: 0, alignItems: "center" },
+    desktopTagRow: { justifyContent: "flex-start", marginTop: 0 },
   });
 }

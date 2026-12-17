@@ -50,10 +50,6 @@ export function AppNavBar() {
             );
           })}
         </View>
-
-        <Pressable style={styles.exploreLink} onPress={() => router.navigate("/explore")} accessibilityRole="link">
-          <Text style={styles.exploreText}>Public site</Text>
-        </Pressable>
       </View>
     </View>
   );
@@ -79,7 +75,5 @@ function createStyles(p: Palette) {
     linkActive: { backgroundColor: p.selectedBg },
     linkText: { color: p.text, fontWeight: "700", fontSize: 15 },
     linkTextActive: { color: p.selectedText },
-    exploreLink: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, borderColor: p.buttonBg },
-    exploreText: { color: p.text, fontWeight: "700" },
   });
 }

@@ -96,7 +96,6 @@ export default function SpotlightWebScreen() {
   // The list can shrink after a reload; never point past its end.
   const current = Math.min(index, Math.max(0, activeVideos.length - 1));
   const video = activeVideos[current];
-  const reason = activeTab === "recommended" ? recommendedVideos[current]?.reason : undefined;
 
   const count = activeVideos.length;
   const goNext = useCallback(() => setIndex((i) => Math.min(i + 1, count - 1)), [count]);
@@ -175,7 +174,7 @@ export default function SpotlightWebScreen() {
       <View style={styles.stageRow}>
         <View ref={(el) => setStage(el as unknown as HTMLElement | null)} style={[styles.stage, { width: videoWidth, height: videoHeight }]}>
           {/* Keyed by id: each video gets a fresh player, and the previous one is released. */}
-          <VideoFeedItem key={video.id} video={video} height={videoHeight} active={isFocused} />
+          <VideoFeedItem key={video.id} video={video} height={videoHeight} active={isFocused} contentFit="contain" />
         </View>
 
         <View style={styles.side}>
@@ -187,9 +186,6 @@ export default function SpotlightWebScreen() {
           >
             <Ionicons name="chevron-up" size={26} color={palette.buttonText} />
           </Pressable>
-          <Text style={styles.position}>
-            {current + 1} / {count}
-          </Text>
           <Pressable
             style={[styles.navButton, current >= count - 1 && styles.navButtonDisabled]}
             onPress={goNext}
@@ -199,7 +195,6 @@ export default function SpotlightWebScreen() {
             <Ionicons name="chevron-down" size={26} color={palette.buttonText} />
           </Pressable>
           <Text style={styles.hint}>↑ ↓ or scroll</Text>
-          {reason ? <Text style={styles.reason}>{reason}</Text> : null}
         </View>
       </View>
     );
@@ -230,7 +225,7 @@ function createStyles(p: Palette) {
     tabTextActive: { color: p.selectedText },
     stageRow: { flexDirection: "row", alignItems: "center", gap: 24, paddingLeft: 140 },
     stage: { borderRadius: 18, overflow: "hidden", backgroundColor: "#000", boxShadow: "0 10px 40px rgba(0,0,0,0.25)" },
-    side: { width: 116, alignItems: "center", gap: 12 },
+    side: { width: 116, alignItems: "center", gap: 14 },
     navButton: {
       width: 52,
       height: 52,
@@ -240,9 +235,7 @@ function createStyles(p: Palette) {
       justifyContent: "center",
     },
     navButtonDisabled: { opacity: 0.35 },
-    position: { color: p.text, fontWeight: "700" },
     hint: { color: p.textMuted, fontSize: 12, marginTop: 6 },
-    reason: { color: p.text, fontSize: 13, textAlign: "center", marginTop: 10 },
     message: { alignItems: "center", marginTop: 80, paddingHorizontal: 32, gap: 16 },
     messageText: { color: p.text, fontSize: 15, textAlign: "center" },
     primaryButton: { backgroundColor: p.buttonBg, paddingVertical: 10, paddingHorizontal: 24, borderRadius: 20 },

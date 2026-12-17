@@ -4,14 +4,16 @@ import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useTheme } from "@/contexts/theme-context";
-import { useIsSignedIn } from "@/hooks/use-is-signed-in";
+import { clearPostLoginRedirect } from "@/lib/post-login-redirect";
 import type { Palette } from "@/lib/theme";
 
-/** Top bar of the public website: logo, and log in / sign up (or "Open app" when logged in). */
+/**
+ * Top bar of the public website: logo, log in and sign up. Logged-in users never see it: the
+ * explore layout sends them to the app pages.
+ */
 export function SiteHeader() {
   const { palette, darkMode } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const signedIn = useIsSignedIn();
 
   return (
     <View style={styles.bar}>
@@ -24,20 +26,25 @@ export function SiteHeader() {
       </Pressable>
 
       <View style={styles.actions}>
-        {signedIn ? (
-          <Pressable style={styles.primary} onPress={() => router.push("/")}>
-            <Text style={styles.primaryText}>Open app</Text>
-          </Pressable>
-        ) : (
-          <>
-            <Pressable style={styles.secondary} onPress={() => router.push("/(auth)/login")}>
-              <Text style={styles.secondaryText}>Log in</Text>
-            </Pressable>
-            <Pressable style={styles.primary} onPress={() => router.push("/(auth)/register")}>
-              <Text style={styles.primaryText}>Sign up</Text>
-            </Pressable>
-          </>
-        )}
+        {/* Plain log in / sign up: land on the profile, not on an event picked earlier. */}
+        <Pressable
+          style={styles.secondary}
+          onPress={() => {
+            clearPostLoginRedirect();
+            router.push("/(auth)/login");
+          }}
+        >
+          <Text style={styles.secondaryText}>Log in</Text>
+        </Pressable>
+        <Pressable
+          style={styles.primary}
+          onPress={() => {
+            clearPostLoginRedirect();
+            router.push("/(auth)/register");
+          }}
+        >
+          <Text style={styles.primaryText}>Sign up</Text>
+        </Pressable>
       </View>
     </View>
   );
