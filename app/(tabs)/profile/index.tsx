@@ -1158,10 +1158,10 @@ function createStyles(p: Palette) {
       paddingTop: 72,
       paddingHorizontal: 20,
       paddingBottom: 24,
-      // Light lilac panel (the accent colour, mostly transparent) so the info stands apart.
-      backgroundColor: "rgba(192, 107, 228, 0.04)",
+      // Solid light lilac panel (opaque, so the page gradient does not show through).
+      backgroundColor: p.card === "#fff" ? "#F5EDFB" : "#3A2A60",
       borderWidth: 1.5,
-      borderColor: "rgba(192, 107, 228, 0.15)",
+      borderColor: p.card === "#fff" ? "#E9DAF5" : "#4A3775",
       borderRadius: 24,
       position: "sticky" as "relative",
       top: 0,
