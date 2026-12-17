@@ -89,7 +89,7 @@ function RootLayoutContent() {
       <SavedProvider>
         <RepostProvider>
           <FollowProvider>
-            <WebFrame>
+            <WebFrame signedIn={!!session}>
             <Stack>
               <Stack.Protected guard={!!session}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

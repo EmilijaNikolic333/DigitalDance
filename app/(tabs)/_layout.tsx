@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { Tabs } from "expo-router";
+import { Platform } from "react-native";
 
 import { useTheme } from "@/contexts/theme-context";
 
@@ -12,7 +13,13 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: palette.accent,
         tabBarInactiveTintColor: palette.text,
-        tabBarStyle: darkMode ? { backgroundColor: palette.card, borderTopColor: palette.gradient[0] } : undefined,
+        // The website has a top navigation bar instead (components/app-nav-bar.web.tsx).
+        tabBarStyle:
+          Platform.OS === "web"
+            ? { display: "none" }
+            : darkMode
+              ? { backgroundColor: palette.card, borderTopColor: palette.gradient[0] }
+              : undefined,
         headerShown: false,
       }}
     >
