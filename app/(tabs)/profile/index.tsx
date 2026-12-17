@@ -1144,7 +1144,8 @@ function createStyles(p: Palette) {
     desktopContainer: {
       flexDirection: "row",
       alignItems: "flex-start",
-      gap: 32,
+      // Space between the profile panel and the tabs.
+      gap: 64,
       width: "100%",
       maxWidth: 1200,
       alignSelf: "center",
@@ -1164,9 +1165,9 @@ function createStyles(p: Palette) {
       top: 0,
     },
     desktopGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, width: "100%" },
-    // Website: the menu and the bell stacked in the card's top-right corner.
-    desktopOptionsButton: { top: 16, left: "auto", right: 16 },
-    desktopBellButton: { top: 64, right: 16 },
+    // Website: the menu top-left and the bell top-right, at the top of the profile panel.
+    desktopOptionsButton: { top: 16 },
+    desktopBellButton: { top: 16 },
     desktopMain: { flex: 1, minWidth: 0 },
     desktopTagRow: { justifyContent: "flex-start", marginTop: 0 },
   });

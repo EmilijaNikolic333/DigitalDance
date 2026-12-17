@@ -630,7 +630,8 @@ function createStyles(p: Palette) {
     desktopContainer: {
       flexDirection: "row",
       alignItems: "flex-start",
-      gap: 32,
+      // Space between the profile panel and the tabs.
+      gap: 64,
       width: "100%",
       maxWidth: 1200,
       alignSelf: "center",
