@@ -1,4 +1,4 @@
-import type { Event, Message, Profile, Video } from "@/lib/database.types";
+import type { Event, Gif, Message, Profile, Video } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds, isBlockedEitherWay } from "@/services/blocks";
 
@@ -80,7 +80,9 @@ export async function getConversations(): Promise<{ data: ConversationSummary[];
           ? "🎥 Video"
           : message.shared_event_id
             ? "📅 Event"
-            : message.text;
+            : message.gif
+              ? "🎞️ GIF"
+              : message.text;
         return {
           otherUserId: partnerId,
           otherUser: profileById.get(partnerId) ?? null,
@@ -180,8 +182,15 @@ export async function markMessagesAsRead(otherUserId: string): Promise<{ error?:
   }
 }
 
-/** Sends a direct message to another user and creates a "new_message" notification for them. */
-export async function sendMessage(receiverId: string, text: string): Promise<{ data?: Message; error?: string }> {
+/**
+ * Sends a direct message (or a GIF, with "GIF" as the text) to another user and creates a
+ * "new_message" notification for them.
+ */
+export async function sendMessage(
+  receiverId: string,
+  text: string,
+  gif?: Gif
+): Promise<{ data?: Message; error?: string }> {
   try {
     const {
       data: { session },
@@ -200,6 +209,7 @@ export async function sendMessage(receiverId: string, text: string): Promise<{ d
         sender_id: user.id,
         receiver_id: receiverId,
         text: trimmed,
+        ...(gif ? { gif } : null),
       })
       .select("*")
       .single();

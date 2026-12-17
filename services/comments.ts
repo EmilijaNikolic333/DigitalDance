@@ -1,4 +1,4 @@
-import type { Comment, Profile } from "@/lib/database.types";
+import type { Comment, Gif, Profile } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 import { notifyMentioned, resolveMentions } from "@/services/mentions";
 import { notifyUser } from "@/services/notifications";
@@ -60,12 +60,14 @@ export async function getComments(videoId: string): Promise<{ data: ThreadedComm
  * current user's name/avatar attached. Replies always attach to the top-level comment id,
  * even when replying to another reply, so threads stay a single level deep. Pass the
  * video's owner id to notify them about the new comment, and the people tagged in it (@username) are notified too.
+ * For a GIF, pass it together with "GIF" as the text.
  */
 export async function addComment(
   videoId: string,
   text: string,
   parentCommentId?: string | null,
-  videoOwnerId?: string
+  videoOwnerId?: string,
+  gif?: Gif
 ): Promise<{ data?: CommentWithAuthor; error?: string }> {
   try {
     const {
@@ -87,6 +89,7 @@ export async function addComment(
         text: trimmed,
         parent_comment_id: parentCommentId ?? null,
         ...(mentions.length > 0 ? { mentions } : null),
+        ...(gif ? { gif } : null),
       })
       .select("*")
       .single();

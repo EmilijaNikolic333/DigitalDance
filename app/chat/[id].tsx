@@ -18,9 +18,11 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
+import { GifButton } from "@/components/gif-button";
+import { GifImage } from "@/components/gif-image";
 import { useTheme } from "@/contexts/theme-context";
 import { LIMITS } from "@/lib/field-limits";
-import type { Profile } from "@/lib/database.types";
+import type { Gif, Profile } from "@/lib/database.types";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
@@ -78,13 +80,10 @@ export default function ChatScreen() {
     );
   }, [id]);
 
-  const handleSend = async () => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-
+  const send = async (content: string, gif?: Gif) => {
     setSendError(null);
     setSending(true);
-    const { data, error } = await sendMessage(id, trimmed);
+    const { data, error } = await sendMessage(id, content, gif);
     setSending(false);
 
     if (error || !data) {
@@ -93,7 +92,13 @@ export default function ChatScreen() {
     }
 
     setMessages((current) => [...current, data]);
-    setText("");
+    // A GIF is sent on its own; text being typed stays in the field.
+    if (!gif) setText("");
+  };
+
+  const handleSend = () => {
+    const trimmed = text.trim();
+    if (trimmed) send(trimmed);
   };
 
   if (loading) {
@@ -194,6 +199,8 @@ export default function ChatScreen() {
                         {item.sharedEvent.title}
                       </Text>
                     </Pressable>
+                  ) : item.gif ? (
+                    <GifImage gif={item.gif} maxWidth={210} maxHeight={240} />
                   ) : (
                     <Text style={[styles.bubbleText, isMine && styles.bubbleTextMine]}>{item.text}</Text>
                   )}
@@ -224,6 +231,7 @@ export default function ChatScreen() {
           </View>
         ) : (
           <View style={[styles.inputRow, { paddingBottom: keyboardVisible ? 0 : insets.bottom + 10 }, WEB_PAGE_CONTENT]}>
+            <GifButton onPick={(gif) => send("GIF", gif)} disabled={sending} />
             <TextInput
               style={styles.input}
               value={text}
@@ -314,6 +322,7 @@ function createStyles(p: Palette) {
     },
     input: {
       flex: 1,
+      minWidth: 0,
       maxHeight: 100,
       backgroundColor: p.card,
       borderRadius: 20,

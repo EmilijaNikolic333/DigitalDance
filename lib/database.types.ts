@@ -37,6 +37,14 @@ export interface Mention {
   name: string;
 }
 
+/** A GIF sent in a chat or a comment; the file itself is on KLIPY's servers. */
+export interface Gif {
+  url: string;
+  width: number;
+  height: number;
+  title: string;
+}
+
 export interface Profile {
   id: string;
   email: string;
@@ -114,6 +122,7 @@ export interface Comment {
   user_id: string;
   text: string;
   mentions: Mention[] | null;
+  gif?: Gif | null;
   created_at: string;
   parent_comment_id: string | null;
 }
@@ -169,6 +178,7 @@ export interface Message {
   read_at: string | null;
   shared_video_id: string | null;
   shared_event_id: string | null;
+  gif?: Gif | null;
 }
 
 export interface Notification {

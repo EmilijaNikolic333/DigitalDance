@@ -17,10 +17,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/avatar";
+import { GifButton } from "@/components/gif-button";
+import { GifImage } from "@/components/gif-image";
 import { MentionSuggestions } from "@/components/mention-suggestions";
 import { MentionText } from "@/components/mention-text";
 import { useTheme } from "@/contexts/theme-context";
 import { useMentionInput } from "@/hooks/use-mention-input";
+import type { Gif } from "@/lib/database.types";
 import { LIMITS } from "@/lib/field-limits";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
@@ -120,13 +123,16 @@ export function VideoCommentsSheet({
     inputRef.current?.focus();
   };
 
-  const handleSend = async () => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-
+  const send = async (content: string, gif?: Gif) => {
     setSendError(null);
     setSending(true);
-    const { data, error } = await addComment(videoId, trimmed, replyTarget?.parentCommentId ?? null, videoOwnerId);
+    const { data, error } = await addComment(
+      videoId,
+      content,
+      replyTarget?.parentCommentId ?? null,
+      videoOwnerId,
+      gif
+    );
     setSending(false);
 
     if (error || !data) {
@@ -146,10 +152,16 @@ export function VideoCommentsSheet({
       setComments((current) => [...current, { ...data, replies: [] }]);
     }
 
-    setText("");
+    // A GIF is posted on its own; text being typed stays in the field.
+    if (!gif) setText("");
     setReplyTarget(null);
     onCommentAdded();
     requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
+  };
+
+  const handleSend = () => {
+    const trimmed = text.trim();
+    if (trimmed) send(trimmed);
   };
 
   const totalCount = comments.reduce((sum, c) => sum + 1 + c.replies.length, 0);
@@ -171,13 +183,19 @@ export function VideoCommentsSheet({
           </Pressable>
           <Text style={styles.commentTime}>{formatCommentTime(item.created_at)}</Text>
         </View>
-        <MentionText
-          style={styles.commentText}
-          mentionStyle={styles.mention}
-          text={item.text}
-          mentions={item.mentions}
-          onPressMention={openAuthorProfile}
-        />
+        {item.gif ? (
+          <View style={styles.commentGif}>
+            <GifImage gif={item.gif} maxWidth={180} maxHeight={180} />
+          </View>
+        ) : (
+          <MentionText
+            style={styles.commentText}
+            mentionStyle={styles.mention}
+            text={item.text}
+            mentions={item.mentions}
+            onPressMention={openAuthorProfile}
+          />
+        )}
         <Pressable
           onPress={() => startReply({ parentCommentId: topLevelId, authorName: item.author?.full_name || "them" })}
           hitSlop={6}
@@ -254,6 +272,7 @@ export function VideoCommentsSheet({
               { paddingBottom: keyboardVisible ? 10 : insets.bottom + 10 },
             ]}
           >
+            <GifButton onPick={(gif) => send("GIF", gif)} disabled={sending} />
             <TextInput
               ref={inputRef}
               style={styles.input}
@@ -322,6 +341,7 @@ function createStyles(p: Palette) {
     commentName: { fontSize: 13, fontWeight: "700", color: p.text },
     commentTime: { fontSize: 11, color: p.textMuted },
     commentText: { fontSize: 14, color: p.text, marginTop: 2, lineHeight: 19 },
+    commentGif: { marginTop: 6 },
     mention: { color: p.accent, fontWeight: "700" },
     suggestions: { marginHorizontal: 16, marginBottom: 8 },
     replyButton: { fontSize: 12, fontWeight: "700", color: p.accent, marginTop: 4 },
@@ -349,6 +369,7 @@ function createStyles(p: Palette) {
     },
     input: {
       flex: 1,
+      minWidth: 0,
       maxHeight: 90,
       backgroundColor: p.card,
       borderRadius: 20,
