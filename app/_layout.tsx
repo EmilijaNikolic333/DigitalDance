@@ -1,8 +1,8 @@
 import type { Session } from '@supabase/supabase-js';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, type Href, router, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { BiometricLock } from '@/components/biometric-lock';
@@ -12,6 +12,7 @@ import { SavedProvider } from '@/contexts/saved-context';
 import { ThemeProvider as AppThemeProvider, useTheme } from '@/contexts/theme-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useNotificationListener } from '@/hooks/use-notification-listener';
+import { takePostLoginRedirect } from '@/lib/post-login-redirect';
 import { supabase } from '@/lib/supabase';
 import { signOut, syncProfileFromMetadata } from '@/services/auth';
 import { isBiometricAvailable } from '@/services/biometrics';
@@ -52,6 +53,14 @@ function RootLayoutContent() {
 
   useNotificationListener(session?.user?.id ?? null);
 
+  // Website: after logging in from a public event page, go back to that event in the app.
+  // Nothing is ever stored on iOS/Android, so this does nothing there.
+  useEffect(() => {
+    if (!session) return;
+    const redirect = takePostLoginRedirect();
+    if (redirect) router.replace(redirect as Href);
+  }, [session]);
+
   if (!isSessionLoaded) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: palette.gradient[0] }}>
@@ -87,6 +96,10 @@ function RootLayoutContent() {
               </Stack.Protected>
               <Stack.Protected guard={!session}>
                 <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              </Stack.Protected>
+              {/* Public website pages, open with or without login. Web only: the mobile app never shows them. */}
+              <Stack.Protected guard={Platform.OS === 'web'}>
+                <Stack.Screen name="explore" options={{ headerShown: false }} />
               </Stack.Protected>
               <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
             </Stack>
