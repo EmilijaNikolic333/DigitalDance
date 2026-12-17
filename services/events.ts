@@ -1,6 +1,7 @@
 import * as Location from "expo-location";
 
 import type { Event, EventType, Profile } from "@/lib/database.types";
+import { startOfTodayIso } from "@/lib/event-dates";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds } from "@/services/blocks";
 import { getEventRecommendationsCache } from "@/services/recommendations";
@@ -107,7 +108,7 @@ async function enrichEvents(events: Event[]): Promise<EventWithOrganizer[]> {
   }));
 }
 
-/** All active events for the public feed, soonest first, each with its organizer's name/avatar. */
+/** All active, not yet past events for the public feed, soonest first, each with its organizer's name/avatar. */
 export async function getActiveEvents(): Promise<{ data: EventWithOrganizer[]; error?: string }> {
   try {
     const blockedIds = await getBlockedUserIds();
@@ -117,6 +118,7 @@ export async function getActiveEvents(): Promise<{ data: EventWithOrganizer[]; e
       .select("*")
       .eq("status", "active")
       .eq("is_hidden", false)
+      .gte("event_date", startOfTodayIso())
       .order("event_date", { ascending: true });
     if (blockedIds.length > 0) query = query.not("organizer_id", "in", `(${blockedIds.join(",")})`);
     const { data: events, error } = await query;
@@ -149,6 +151,7 @@ export async function getRecommendedEvents(): Promise<{
       .from("events")
       .select("*")
       .eq("is_hidden", false)
+      .gte("event_date", startOfTodayIso())
       .in("id", ids);
     if (error) {
       console.error("getRecommendedEvents failed:", error.message, error);

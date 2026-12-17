@@ -23,6 +23,7 @@ import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
 import { APPLICATION_STATUS_LABEL, APPLICATION_STATUS_STYLE } from "@/lib/application-status";
 import type { Applicant } from "@/lib/database.types";
+import { isEventPast } from "@/lib/event-dates";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
@@ -185,6 +186,7 @@ export default function EventDetailScreen() {
   const saved = isEventSaved(event.id, event.isSaved);
   const reposted = isEventReposted(event.id, event.isReposted);
   const isOwnEvent = event.organizer_id === currentUserId;
+  const eventEnded = isEventPast(event.event_date);
 
   const handleToggleSave = async () => {
     const nextSaved = !saved;
@@ -306,6 +308,13 @@ export default function EventDetailScreen() {
             ) : null}
           </View>
 
+          {eventEnded ? (
+            <View style={styles.appliedBadge}>
+              <Ionicons name="time-outline" size={18} color={palette.text} />
+              <Text style={styles.appliedText}>Event has ended</Text>
+            </View>
+          ) : null}
+
           {event.organizer_id !== currentUserId ? (
             myApplication ? (
               <>
@@ -320,13 +329,13 @@ export default function EventDetailScreen() {
                   </Text>
                 </View>
 
-                {myApplication.status === "rejected" ? null : (
+                {myApplication.status === "rejected" || eventEnded ? null : (
                   <Pressable style={styles.cancelButton} onPress={handleCancelApplication}>
                     <Text style={styles.cancelButtonText}>Cancel application</Text>
                   </Pressable>
                 )}
               </>
-            ) : (
+            ) : eventEnded ? null : (
               <Pressable style={styles.signUpButton} onPress={() => setShowApplyModal(true)}>
                 <Text style={styles.signUpButtonText}>Sign up for the event</Text>
               </Pressable>

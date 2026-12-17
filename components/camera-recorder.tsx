@@ -206,7 +206,16 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
   return (
     <Modal visible animationType="slide">
       <View style={styles.container}>
-        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing={facing} mode="video" />
+        {/* With a song picked, record without the mic: an active mic switches iOS audio to
+            record mode, which makes the song very quiet. The feed plays the song over the
+            video and mutes the video's own audio anyway. */}
+        <CameraView
+          ref={cameraRef}
+          style={StyleSheet.absoluteFill}
+          facing={facing}
+          mode="video"
+          mute={!!selectedSong}
+        />
 
         <Pressable style={styles.closeButton} onPress={handleClose} hitSlop={12}>
           <Ionicons name="close" size={28} color="#fff" />

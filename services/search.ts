@@ -1,4 +1,5 @@
 import type { Event, ExperienceLevel, Profile } from "@/lib/database.types";
+import { startOfTodayIso } from "@/lib/event-dates";
 import { supabase } from "@/lib/supabase";
 import { getBlockedUserIds } from "@/services/blocks";
 
@@ -68,7 +69,8 @@ export async function search(
       .from("events")
       .select("id, title, description, cover_image_url, event_date, city, organizer_id")
       .eq("status", "active")
-      .eq("is_hidden", false);
+      .eq("is_hidden", false)
+      .gte("event_date", startOfTodayIso());
     if (pattern) eventsQuery = eventsQuery.or(`title.ilike.${pattern},description.ilike.${pattern}`);
     if (cityPattern) eventsQuery = eventsQuery.ilike("city", cityPattern);
     if (blockedList) eventsQuery = eventsQuery.not("organizer_id", "in", blockedList);
