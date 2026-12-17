@@ -493,7 +493,8 @@ function createStyles(p: Palette) {
     desktopCover: { height: 340, borderRadius: 24, overflow: "hidden" },
     desktopContent: { paddingTop: 24, paddingHorizontal: 8 },
     desktopMap: { marginTop: 16, borderRadius: 16, overflow: "hidden" },
-    desktopActions: { alignItems: "center" },
+    // Buttons and status badges: one comfortable width, centred (not shrunk to their text).
+    desktopActions: { width: "100%", maxWidth: 420, alignSelf: "center", marginTop: 8 },
     title: { fontSize: 22, fontWeight: "700", color: p.text, marginBottom: 8 },
     organizerRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
     organizerAvatarWrap: { width: 28, height: 28 },
