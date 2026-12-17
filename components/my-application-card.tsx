@@ -88,6 +88,8 @@ function createStyles(p: Palette) {
     card: {
       width: "100%",
       backgroundColor: p.appliedBg,
+      borderWidth: 1,
+      borderColor: p.appliedBorder,
       borderRadius: 16,
       padding: 10,
       marginTop: 14,

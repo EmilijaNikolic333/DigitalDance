@@ -14,6 +14,7 @@ import { VideoCommentsSheet } from "@/components/video-comments-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
+import { useSongSync } from "@/hooks/use-song-sync";
 import { toggleFollow } from "@/services/follows";
 import { toggleLike } from "@/services/likes";
 import { toggleRepostVideo } from "@/services/reposted-videos";
@@ -68,27 +69,20 @@ export function VideoFeedItem({ video, height, active, initialShowComments, cont
 
   const player = useVideoPlayer(video.video_url, (p) => {
     p.loop = true;
-    p.timeUpdateEventInterval = 0.5;
+    p.timeUpdateEventInterval = 0.25;
     if (hasSong) p.muted = true;
   });
 
   // expo-video can play audio-only sources too, so the chosen song's 30s
   // preview is played back as a second track synced to the main player's
-  // play/pause state - the original video's own audio stays muted. It isn't
-  // looped on its own: it's restarted every time the video loops (below), so
-  // only as much of the song plays as the video itself actually lasts.
+  // play/pause state - the original video's own audio stays muted. It
+  // restarts every time the video does (useSongSync), so only as much of the song
+  // plays as the video lasts; it repeats if the video is longer, as when recording.
   const songPlayer = useVideoPlayer(video.song_preview_url ?? null, (p) => {
-    p.loop = false;
+    p.loop = true;
   });
 
-  useEffect(() => {
-    if (!hasSong) return;
-    const subscription = player.addListener("playToEnd", () => {
-      songPlayer.currentTime = 0;
-      songPlayer.play();
-    });
-    return () => subscription.remove();
-  }, [player, songPlayer, hasSong]);
+  useSongSync(player, songPlayer, hasSong);
 
   const { isPlaying } = useEvent(player, "playingChange", { isPlaying: player.playing });
   const { currentTime } = useEvent(player, "timeUpdate", {

@@ -202,13 +202,13 @@ export default function EventsListScreen() {
             theme={{
               backgroundColor: palette.raisedCard,
               calendarBackground: palette.raisedCard,
-              textSectionTitleColor: palette.textMuted,
-              dayTextColor: palette.text,
-              todayTextColor: darkMode ? "#EDB5FF" : palette.accent,
+              textSectionTitleColor: palette.raisedTextMuted,
+              dayTextColor: palette.raisedText,
+              todayTextColor: palette.raisedAccent,
               // Days of the neighbouring months: fainter than the rest, also in dark mode.
-              ...(darkMode ? { textDisabledColor: "#8570B5" } : null),
-              monthTextColor: palette.text,
-              arrowColor: palette.text,
+              ...(darkMode ? { textDisabledColor: "#9A86C8" } : null),
+              monthTextColor: palette.raisedText,
+              arrowColor: palette.raisedText,
               selectedDayBackgroundColor: palette.selectedBg,
               selectedDayTextColor: palette.selectedText,
               dotColor: palette.accent,
@@ -357,7 +357,7 @@ function createStyles(p: Palette) {
       borderWidth: 3,
       borderColor: p.raisedCardBorder,
     },
-    calendarEmptyText: { fontSize: 13, color: p.textMuted, textAlign: "center", paddingVertical: 16 },
+    calendarEmptyText: { fontSize: 13, color: p.raisedTextMuted, textAlign: "center", paddingVertical: 16 },
     calendarEventsList: { padding: 12, paddingTop: 0, gap: 8 },
     calendarEventRow: {
       flexDirection: "row",

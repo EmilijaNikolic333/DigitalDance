@@ -587,13 +587,15 @@ function createStyles(p: Palette) {
       width: "100%",
     },
     tag: {
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       paddingVertical: 8,
       paddingHorizontal: 18,
       borderRadius: 18,
     },
-    tagSelected: { backgroundColor: p.selectedBg },
-    tagText: { fontSize: 12, fontWeight: "700", color: p.text, letterSpacing: 0.5 },
+    tagSelected: { backgroundColor: p.selectedBg, borderColor: p.selectedBg },
+    tagText: { fontSize: 12, fontWeight: "700", color: p.raisedText, letterSpacing: 0.5 },
     tagTextSelected: { color: p.selectedText },
     subTagRow: { flexDirection: "row", gap: 8, marginTop: 14, marginBottom: 4 },
     subTag: {
@@ -620,12 +622,14 @@ function createStyles(p: Palette) {
     sectionValue: { fontSize: 15, color: p.text, lineHeight: 21, textAlign: "center" },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
     chip: {
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       paddingVertical: 6,
       paddingHorizontal: 14,
       borderRadius: 16,
     },
-    chipText: { color: p.text, fontSize: 13, fontWeight: "700" },
+    chipText: { color: p.raisedText, fontSize: 13, fontWeight: "700" },
     // Website desktop layout (see useIsDesktop); never used on phones.
     desktopContainer: {
       flexDirection: "row",

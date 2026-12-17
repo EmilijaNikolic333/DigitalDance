@@ -127,6 +127,8 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
 
   const handleRecordPress = () => {
     if (recording) {
+      // Stop the song right away; saving the recording can take a moment longer.
+      songPlayer.pause();
       cameraRef.current?.stopRecording();
       return;
     }

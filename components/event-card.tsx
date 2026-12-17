@@ -37,7 +37,7 @@ export function EventCard({ event, onPress, isApplied, isSaved, isReposted }: Ev
   const [showShare, setShowShare] = useState(false);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const metaColor = isApplied ? palette.appliedText : palette.textMuted;
+  const metaColor = isApplied ? palette.appliedText : palette.raisedTextMuted;
 
   const handleToggleSave = async () => {
     const nextSaved = !saved;
@@ -127,7 +127,7 @@ function createStyles(p: Palette) {
       marginBottom: 14,
       gap: 12,
     },
-    cardApplied: { backgroundColor: p.appliedBg, borderColor: p.appliedBg },
+    cardApplied: { backgroundColor: p.appliedBg, borderColor: p.appliedBorder },
     textApplied: { color: p.appliedText },
     cover: {
       width: 80,
@@ -147,10 +147,10 @@ function createStyles(p: Palette) {
     },
     actionColumn: { alignSelf: "flex-start", gap: 8 },
     info: { flex: 1, gap: 3 },
-    title: { fontSize: 15, fontWeight: "700", color: p.text },
-    description: { fontSize: 12, color: p.text, opacity: 0.8, marginTop: 2 },
+    title: { fontSize: 15, fontWeight: "700", color: p.raisedText },
+    description: { fontSize: 12, color: p.raisedText, opacity: 0.8, marginTop: 2 },
     metaRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
-    metaText: { fontSize: 11, color: p.textMuted },
+    metaText: { fontSize: 11, color: p.raisedTextMuted },
     detailsButton: {
       alignSelf: "flex-end",
       backgroundColor: p.buttonBg,

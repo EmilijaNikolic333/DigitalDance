@@ -460,12 +460,12 @@ function Field({ label, value, onChangeText, max, multiline, placeholder, keyboa
         style={[
           fieldStyles.input,
           multiline && fieldStyles.inputMultiline,
-          { backgroundColor: palette.card, color: palette.text },
+          { backgroundColor: palette.raisedCard, borderColor: palette.raisedCardBorder, color: palette.raisedText },
         ]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={palette.textMuted}
+        placeholderTextColor={palette.raisedTextMuted}
         multiline={multiline}
         maxLength={max}
         keyboardType={keyboardType}
@@ -484,6 +484,7 @@ const fieldStyles = StyleSheet.create({
   fieldWrapper: { width: "100%", marginTop: 16 },
   label: { fontSize: 14, fontWeight: "700", alignSelf: "flex-start", marginBottom: 8 },
   input: {
+    borderWidth: 1,
     borderRadius: 20,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -547,13 +548,15 @@ function createStyles(p: Palette) {
     counter: { alignSelf: "flex-end", fontSize: 11, color: p.textMuted, marginTop: 4 },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, width: "100%", marginTop: 16 },
     chip: {
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       paddingVertical: 8,
       paddingHorizontal: 16,
       borderRadius: 18,
     },
-    chipSelected: { backgroundColor: p.selectedBg },
-    chipText: { color: p.text, fontSize: 13, fontWeight: "700" },
+    chipSelected: { backgroundColor: p.selectedBg, borderColor: p.selectedBg },
+    chipText: { color: p.raisedText, fontSize: 13, fontWeight: "700" },
     chipTextSelected: { color: p.selectedText },
     error: { color: "#D0342C", fontSize: 13, marginTop: 16, textAlign: "center" },
     saveButton: {
@@ -570,13 +573,15 @@ function createStyles(p: Palette) {
       alignItems: "center",
       gap: 10,
       width: "100%",
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 20,
       paddingHorizontal: 18,
       paddingVertical: 14,
       marginTop: 24,
     },
-    passwordCardText: { flex: 1, color: p.text, fontSize: 14, fontWeight: "700" },
+    passwordCardText: { flex: 1, color: p.raisedText, fontSize: 14, fontWeight: "700" },
     modalOverlay: {
       flex: 1,
       backgroundColor: "rgba(9, 58, 125, 0.4)",

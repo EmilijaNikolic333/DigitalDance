@@ -12,8 +12,13 @@ export interface Palette {
   /** Cards lying directly on the page gradient; lighter than `card` in dark mode so they stand out. */
   raisedCard: string;
   raisedCardBorder: string;
+  /** Text and highlights readable on `raisedCard`. */
+  raisedText: string;
+  raisedTextMuted: string;
+  raisedAccent: string;
   /** Cards of events the user has applied to: background, and text/icons readable on it. */
   appliedBg: string;
+  appliedBorder: string;
   appliedText: string;
   /** Application status colors, readable on both `card` and `appliedBg`. */
   statusAccepted: string;
@@ -31,8 +36,12 @@ export const LIGHT_PALETTE: Palette = {
   buttonBg: "#093A7D",
   buttonText: "#fff",
   raisedCard: "#fff",
-  raisedCardBorder: "#fff",
+  raisedCardBorder: "#E0C4F3",
+  raisedText: "#093A7D",
+  raisedTextMuted: "#9B7FC7",
+  raisedAccent: "#C06BE4",
   appliedBg: "#E6C8FC",
+  appliedBorder: "#C99BEA",
   appliedText: "#093A7D",
   statusAccepted: "#146034",
   statusRejected: "#A8211A",
@@ -48,9 +57,13 @@ export const DARK_PALETTE: Palette = {
   selectedText: "#170F2B",
   buttonBg: "#C06BE4",
   buttonText: "#170F2B",
-  raisedCard: "#4A3579",
-  raisedCardBorder: "#664E9C",
+  raisedCard: "#573F8C",
+  raisedCardBorder: "#9A80D6",
+  raisedText: "#A5CDFF",
+  raisedTextMuted: "#D6C6F0",
+  raisedAccent: "#EDB5FF",
   appliedBg: "#6B4AA3",
+  appliedBorder: "#E0B0F5",
   appliedText: "#fff",
   statusAccepted: "#A6F0C4",
   statusRejected: "#FFC9C3",

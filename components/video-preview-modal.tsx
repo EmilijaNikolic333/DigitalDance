@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 import { SongAudio, VIDEO_FILL } from "@/components/song-audio";
+import { useSongSync } from "@/hooks/use-song-sync";
 import type { Song } from "@/services/music";
 
 interface VideoPreviewModalProps {
@@ -21,21 +22,15 @@ export function VideoPreviewModal({ visible, onClose, videoUri, song }: VideoPre
 
   const player = useVideoPlayer(visible ? videoUri : null, (p) => {
     p.loop = true;
+    p.timeUpdateEventInterval = 0.25;
     if (hasSong) p.muted = true;
   });
 
   const songPlayer = useVideoPlayer(visible && hasSong ? (song?.previewUrl ?? null) : null, (p) => {
-    p.loop = false;
+    p.loop = true;
   });
 
-  useEffect(() => {
-    if (!hasSong) return;
-    const subscription = player.addListener("playToEnd", () => {
-      songPlayer.currentTime = 0;
-      songPlayer.play();
-    });
-    return () => subscription.remove();
-  }, [player, songPlayer, hasSong]);
+  useSongSync(player, songPlayer, hasSong);
 
   useEffect(() => {
     if (visible) {

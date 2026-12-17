@@ -152,7 +152,7 @@ export function ProfileVideoCard({
         ) : null}
         {onEditPress ? (
           <Pressable style={styles.likesRow} onPress={() => setShowLikes(true)} hitSlop={4}>
-            <Ionicons name="heart" size={14} color={palette.accent} />
+            <Ionicons name="heart" size={14} color={palette.raisedAccent} />
             <Text style={styles.likesText}>{video.likesCount}</Text>
           </Pressable>
         ) : null}
@@ -209,8 +209,8 @@ function createStyles(p: Palette) {
     },
     videoInfo: { padding: 12, gap: 4 },
     authorRow: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start" },
-    videoAuthor: { fontSize: 11, color: p.textMuted, fontWeight: "700" },
-    videoTitle: { fontSize: 14, fontWeight: "700", color: p.text },
+    videoAuthor: { fontSize: 11, color: p.raisedTextMuted, fontWeight: "700" },
+    videoTitle: { fontSize: 14, fontWeight: "700", color: p.raisedText },
     chip: {
       alignSelf: "flex-start",
       backgroundColor: p.gradient[0],
@@ -226,6 +226,6 @@ function createStyles(p: Palette) {
       alignSelf: "flex-end",
       marginTop: 4,
     },
-    likesText: { fontSize: 13, fontWeight: "700", color: p.text },
+    likesText: { fontSize: 13, fontWeight: "700", color: p.raisedText },
   });
 }

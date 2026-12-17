@@ -257,12 +257,12 @@ export default function EventsWebScreen() {
               {event.title}
             </Text>
             <View style={styles.metaRow}>
-              <Ionicons name="calendar-outline" size={14} color={palette.textMuted} />
+              <Ionicons name="calendar-outline" size={14} color={palette.raisedTextMuted} />
               <Text style={styles.metaText}>{formatEventDate(event.event_date)}</Text>
             </View>
             {event.city ? (
               <View style={styles.metaRow}>
-                <Ionicons name="location-outline" size={14} color={palette.textMuted} />
+                <Ionicons name="location-outline" size={14} color={palette.raisedTextMuted} />
                 <Text style={styles.metaText} numberOfLines={1}>
                   {event.city}
                 </Text>
@@ -356,7 +356,7 @@ function createStyles(p: Palette) {
     coverPlaceholder: { alignItems: "center", justifyContent: "center", backgroundColor: p.gradient[0] },
     cardBody: { flex: 1, padding: 14, gap: 4 },
     cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-    cardType: { color: p.accent, fontWeight: "700", fontSize: 12, textTransform: "uppercase" },
+    cardType: { color: p.raisedAccent, fontWeight: "700", fontSize: 12, textTransform: "uppercase" },
     appliedBadge: {
       flexDirection: "row",
       alignItems: "center",
@@ -367,11 +367,11 @@ function createStyles(p: Palette) {
       paddingVertical: 2,
     },
     appliedText: { color: p.selectedText, fontSize: 12, fontWeight: "700" },
-    cardTitle: { color: p.text, fontWeight: "800", fontSize: 17 },
+    cardTitle: { color: p.raisedText, fontWeight: "800", fontSize: 17 },
     metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-    metaText: { color: p.textMuted, fontSize: 13, flexShrink: 1 },
-    organizer: { color: p.text, fontSize: 13, marginTop: 2 },
-    reason: { color: p.accent, fontSize: 13, fontStyle: "italic", marginTop: 2 },
+    metaText: { color: p.raisedTextMuted, fontSize: 13, flexShrink: 1 },
+    organizer: { color: p.raisedText, fontSize: 13, marginTop: 2 },
+    reason: { color: p.raisedAccent, fontSize: 13, fontStyle: "italic", marginTop: 2 },
     message: { alignItems: "center", gap: 14, marginTop: 30 },
     emptyText: { color: p.text, fontSize: 15, marginTop: 30, textAlign: "center" },
     primaryButton: { backgroundColor: p.buttonBg, paddingVertical: 10, paddingHorizontal: 24, borderRadius: 20 },

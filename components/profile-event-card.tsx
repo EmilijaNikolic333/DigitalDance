@@ -60,7 +60,7 @@ export function ProfileEventCard({
   const [showShare, setShowShare] = useState(false);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const metaColor = isApplied ? palette.appliedText : palette.textMuted;
+  const metaColor = isApplied ? palette.appliedText : palette.raisedTextMuted;
   const desktop = useIsDesktop();
 
   const handleToggleSave = async () => {
@@ -179,7 +179,7 @@ function createStyles(p: Palette) {
       padding: 10,
       marginTop: 14,
     },
-    cardApplied: { backgroundColor: p.appliedBg, borderColor: p.appliedBg },
+    cardApplied: { backgroundColor: p.appliedBg, borderColor: p.appliedBorder },
     textApplied: { color: p.appliedText },
     row: {
       flexDirection: "row",
@@ -196,10 +196,10 @@ function createStyles(p: Palette) {
     },
     coverImage: { ...StyleSheet.absoluteFill },
     info: { flex: 1, justifyContent: "center", gap: 3 },
-    title: { fontSize: 14, fontWeight: "700", color: p.text },
+    title: { fontSize: 14, fontWeight: "700", color: p.raisedText },
     metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-    metaText: { fontSize: 11, color: p.textMuted },
-    price: { fontSize: 12, fontWeight: "700", color: p.text, marginTop: 2 },
+    metaText: { fontSize: 11, color: p.raisedTextMuted },
+    price: { fontSize: 12, fontWeight: "700", color: p.raisedText, marginTop: 2 },
     editButton: {
       alignSelf: "flex-start",
       padding: 6,
