@@ -69,18 +69,27 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
+  // An empty query shows no results; derived here instead of clearing state in the effect.
+  const hasSongQuery = !!songQuery.trim();
+  const visibleSongResults = hasSongQuery ? songResults : [];
+
   useEffect(() => {
-    if (!songQuery.trim()) {
-      setSongResults([]);
-      return;
-    }
-    setSearching(true);
+    const query = songQuery.trim();
+    if (!query) return;
+    let cancelled = false;
     const timeout = setTimeout(() => {
-      searchSongs(songQuery)
-        .then(setSongResults)
+      setSearching(true);
+      searchSongs(query)
+        .then((results) => {
+          // Ignore a slow response for a query the user has already changed.
+          if (!cancelled) setSongResults(results);
+        })
         .finally(() => setSearching(false));
     }, 400);
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [songQuery]);
 
   const cleanupTimers = () => {
@@ -112,7 +121,7 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     setRecording(true);
     setElapsed(0);
     if (selectedSong) {
-      songPlayer.currentTime = 0;
+      songPlayer.replay();
       songPlayer.play();
     }
     elapsedTimerRef.current = setInterval(() => {
@@ -303,13 +312,13 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
                 placeholderTextColor="rgba(255,255,255,0.5)"
                 autoFocus
               />
-              {searching ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} /> : null}
+              {searching && hasSongQuery ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} /> : null}
               <ScrollView
                 style={styles.songResultsScroll}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
-                {songResults.map((song) => (
+                {visibleSongResults.map((song) => (
                   <Pressable
                     key={song.id}
                     style={styles.songResultRow}
