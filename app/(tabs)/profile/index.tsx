@@ -362,12 +362,12 @@ export default function ProfileScreen() {
           <Text style={styles.inlineError}>Couldn&apos;t refresh your profile. Check your connection.</Text>
         ) : null}
 
-        <Pressable style={[styles.optionsButton, desktop && styles.desktopCornerButton]} onPress={() => setShowOptions(true)} hitSlop={12}>
+        <Pressable style={[styles.optionsButton, desktop && styles.desktopOptionsButton]} onPress={() => setShowOptions(true)} hitSlop={12}>
           <Ionicons name="ellipsis-horizontal" size={22} color={palette.text} />
         </Pressable>
 
         <Pressable
-          style={[styles.notificationsButton, desktop && styles.desktopCornerButton]}
+          style={[styles.notificationsButton, desktop && styles.desktopBellButton]}
           onPress={() => router.push("/(tabs)/profile/notifications")}
           hitSlop={12}
         >
@@ -1155,11 +1155,18 @@ function createStyles(p: Palette) {
       width: 360,
       alignItems: "center",
       paddingTop: 72,
+      paddingHorizontal: 20,
+      paddingBottom: 24,
+      borderWidth: 1.5,
+      borderColor: "rgba(192, 107, 228, 0.35)",
+      borderRadius: 24,
       position: "sticky" as "relative",
       top: 0,
     },
     desktopGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, width: "100%" },
-    desktopCornerButton: { top: 16 },
+    // Website: the menu and the bell stacked in the card's top-right corner.
+    desktopOptionsButton: { top: 16, left: "auto", right: 16 },
+    desktopBellButton: { top: 64, right: 16 },
     desktopMain: { flex: 1, minWidth: 0 },
     desktopTagRow: { justifyContent: "flex-start", marginTop: 0 },
   });

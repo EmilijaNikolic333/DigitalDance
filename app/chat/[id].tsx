@@ -109,7 +109,7 @@ export default function ChatScreen() {
       <LinearGradient colors={palette.gradient} style={StyleSheet.absoluteFill} />
 
       <View
-        style={[styles.header, { paddingTop: insets.top + 10 }]}
+        style={[styles.header, { paddingTop: insets.top + 10 }, WEB_PAGE_CONTENT]}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
       >
         <Pressable onPress={() => router.back()} hitSlop={12}>
@@ -223,7 +223,7 @@ export default function ChatScreen() {
             <Text style={styles.blockedBannerText}>You can&apos;t message this user.</Text>
           </View>
         ) : (
-          <View style={[styles.inputRow, { paddingBottom: keyboardVisible ? 0 : insets.bottom + 10 }]}>
+          <View style={[styles.inputRow, { paddingBottom: keyboardVisible ? 0 : insets.bottom + 10 }, WEB_PAGE_CONTENT]}>
             <TextInput
               style={styles.input}
               value={text}

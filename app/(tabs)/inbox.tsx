@@ -44,7 +44,7 @@ export default function InboxScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <View style={styles.header}>
+      <View style={[styles.header, WEB_PAGE_CONTENT]}>
         <Text style={styles.title}>Inbox</Text>
       </View>
 

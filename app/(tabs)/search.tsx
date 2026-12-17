@@ -91,7 +91,7 @@ export default function SearchScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <View style={styles.header}>
+      <View style={[styles.header, WEB_PAGE_CONTENT]}>
         <Text style={styles.title}>Search</Text>
         <View style={styles.searchRow}>
           <View style={styles.searchBar}>

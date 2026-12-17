@@ -5,9 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
+import { DesktopColumn } from "@/components/desktop-column";
 import { VideoFeedItem } from "@/components/video-feed-item";
+import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { type FeedVideo, getFeedVideoById } from "@/services/videos";
+
+/** Website: height taken by the navigation bar and the space around the video. */
+const WEB_CHROME_HEIGHT = 110;
 
 /** Bare player, for videos we don't have full Feed data for (no videoId passed). */
 function BarePlayer({ url }: { url: string }) {
@@ -35,7 +41,12 @@ export default function WatchVideoScreen() {
     actorAvatar?: string;
     actorIcon?: "heart" | "bookmark" | "repeat";
   }>();
-  const { height } = useWindowDimensions();
+  const { height: windowHeight } = useWindowDimensions();
+  const { palette } = useTheme();
+  // Website, wide window: the video sits centred in an upright frame, like on Spotlight.
+  const desktop = useIsDesktop();
+  const height = desktop ? Math.max(420, windowHeight - WEB_CHROME_HEIGHT) : windowHeight;
+  const stageWidth = Math.round((height * 9) / 16);
   const [feedVideo, setFeedVideo] = useState<FeedVideo | null>(null);
   const [loading, setLoading] = useState(!!videoId);
   // Drives VideoFeedItem's active/paused state - e.g. paused while viewing the actor's
@@ -57,7 +68,8 @@ export default function WatchVideoScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={desktop ? styles.desktopContainer : styles.container}>
+      <DesktopColumn desktop={desktop} style={[styles.desktopStage, { width: stageWidth, height }]}>
       {videoId ? (
         loading ? (
           <ActivityIndicator size="large" color="#fff" style={styles.loading} />
@@ -67,6 +79,7 @@ export default function WatchVideoScreen() {
             height={height}
             active={videoActive}
             initialShowComments={showComments === "1"}
+            contentFit={desktop ? "contain" : "cover"}
           />
         ) : (
           <BarePlayer url={url} />
@@ -74,8 +87,13 @@ export default function WatchVideoScreen() {
       ) : (
         <BarePlayer url={url} />
       )}
-      <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
-        <Ionicons name="close" size={28} color="#fff" />
+      </DesktopColumn>
+      <Pressable
+        onPress={() => router.back()}
+        style={[styles.closeButton, desktop && styles.desktopCloseButton]}
+        hitSlop={12}
+      >
+        <Ionicons name={desktop ? "arrow-back" : "close"} size={28} color={desktop ? palette.text : "#fff"} />
       </Pressable>
       {actorId ? (
         <Pressable
@@ -119,4 +137,8 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   likerName: { color: "#fff", fontWeight: "700", fontSize: 13, flexShrink: 1 },
+  // Website desktop layout (see useIsDesktop); never used on phones.
+  desktopContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
+  desktopStage: { borderRadius: 18, overflow: "hidden", backgroundColor: "#000", boxShadow: "0 10px 40px rgba(0,0,0,0.25)" },
+  desktopCloseButton: { top: 20, left: 24 },
 });

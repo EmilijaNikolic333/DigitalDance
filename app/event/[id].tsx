@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -366,24 +367,20 @@ export default function EventDetailScreen() {
         </View>
 
         {desktop ? (
-          <View style={styles.desktopRow}>
-            <View style={styles.desktopMain}>
-              {titleBlock}
-              {descriptionBlock}
-              {detailsBlock}
-            </View>
-            <View style={styles.desktopAside}>
-              {metaBlock}
-              {event.location_lat !== null && event.location_lng !== null ? (
-                <View style={styles.desktopMap}>
-                  <ExploreMap
-                    events={[{ id: event.id, title: event.title, latitude: event.location_lat, longitude: event.location_lng }]}
-                    height={220}
-                  />
-                </View>
-              ) : null}
-              {actionsBlock}
-            </View>
+          <View style={styles.desktopContent}>
+            {titleBlock}
+            {descriptionBlock}
+            {metaBlock}
+            {event.location_lat !== null && event.location_lng !== null ? (
+              <View style={styles.desktopMap}>
+                <ExploreMap
+                  events={[{ id: event.id, title: event.title, latitude: event.location_lat, longitude: event.location_lng }]}
+                  height={260}
+                />
+              </View>
+            ) : null}
+            {detailsBlock}
+            <View style={styles.desktopActions}>{actionsBlock}</View>
           </View>
         ) : (
           <View style={styles.content}>
@@ -492,19 +489,11 @@ function createStyles(p: Palette) {
     actorName: { color: "#fff", fontWeight: "700", fontSize: 13, flexShrink: 1 },
     content: { padding: 24 },
     // Website desktop layout (see useIsDesktop); never used on phones.
-    desktopPage: { width: "100%", maxWidth: 1100, alignSelf: "center", paddingHorizontal: 24, paddingTop: 24 },
+    desktopPage: { width: "100%", maxWidth: 900, alignSelf: "center", paddingHorizontal: 24, paddingTop: 24 },
     desktopCover: { height: 340, borderRadius: 24, overflow: "hidden" },
-    desktopRow: { flexDirection: "row", alignItems: "flex-start", gap: 32, paddingTop: 24 },
-    desktopMain: { flex: 1, minWidth: 0 },
-    desktopAside: {
-      width: 360,
-      backgroundColor: p.card,
-      borderRadius: 20,
-      padding: 20,
-      position: "sticky" as "relative",
-      top: 24,
-    },
-    desktopMap: { marginTop: 14, borderRadius: 14, overflow: "hidden" },
+    desktopContent: { paddingTop: 24, paddingHorizontal: 8 },
+    desktopMap: { marginTop: 16, borderRadius: 16, overflow: "hidden" },
+    desktopActions: { alignItems: "center" },
     title: { fontSize: 22, fontWeight: "700", color: p.text, marginBottom: 8 },
     organizerRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
     organizerAvatarWrap: { width: 28, height: 28 },
@@ -553,6 +542,8 @@ function createStyles(p: Palette) {
     },
     modalCard: {
       width: "100%",
+      // Website: a compact dialog instead of one stretched across the window.
+      maxWidth: Platform.OS === "web" ? 460 : undefined,
       backgroundColor: p.card,
       borderRadius: 20,
       padding: 24,

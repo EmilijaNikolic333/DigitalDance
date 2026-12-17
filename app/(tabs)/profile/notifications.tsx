@@ -199,7 +199,7 @@ export default function NotificationsScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <View style={styles.header}>
+      <View style={[styles.header, WEB_PAGE_CONTENT]}>
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>

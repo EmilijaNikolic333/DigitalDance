@@ -151,10 +151,10 @@ export default function EventsWebScreen() {
       <View style={styles.topRow}>
         <View style={styles.tabs}>
           <Pressable style={[styles.tab, tab === "all" && styles.tabActive]} onPress={() => selectTab("all")}>
-            <Text style={[styles.tabText, tab === "all" && styles.tabTextActive]}>All events</Text>
+            <Text style={[styles.tabText, tab === "all" && styles.tabTextActive]}>The Stage</Text>
           </Pressable>
           <Pressable style={[styles.tab, tab === "recommended" && styles.tabActive]} onPress={() => selectTab("recommended")}>
-            <Text style={[styles.tabText, tab === "recommended" && styles.tabTextActive]}>For you</Text>
+            <Text style={[styles.tabText, tab === "recommended" && styles.tabTextActive]}>Your Rhythm</Text>
           </Pressable>
         </View>
 

@@ -586,6 +586,8 @@ function createStyles(p: Palette) {
     },
     modalCard: {
       width: "100%",
+      // Website: a compact dialog instead of one stretched across the window.
+      maxWidth: Platform.OS === "web" ? 460 : undefined,
       backgroundColor: p.card,
       borderRadius: 20,
       padding: 24,
