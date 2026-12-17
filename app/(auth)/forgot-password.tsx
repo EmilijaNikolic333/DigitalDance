@@ -15,7 +15,7 @@ import { AuthInput } from "@/components/auth-input";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { changePassword, requestPasswordReset, verifyPasswordResetCode } from "@/services/auth";
-import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
+import { WEB_FORM_CONTENT } from "@/lib/desktop-styles";
 
 export default function ForgotPasswordScreen() {
   const [step, setStep] = useState<"email" | "reset">("email");
@@ -81,7 +81,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_FORM_CONTENT]} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>Reset Password</Text>
           <Text style={styles.subtitle}>
             {step === "email"

@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
@@ -17,15 +18,13 @@ const WEB_CHROME_HEIGHT = 110;
 
 /** Bare player, for videos we don't have full Feed data for (no videoId passed). */
 function BarePlayer({ url }: { url: string }) {
-  const player = useVideoPlayer(url, (p) => {
-    p.play();
-  });
+  const player = useVideoPlayer(url);
+  const isFocused = useIsFocused();
 
-  useFocusEffect(
-    useCallback(() => {
-      player.play();
-    }, [player])
-  );
+  useEffect(() => {
+    if (isFocused) player.play();
+    else player.pause();
+  }, [isFocused, player]);
 
   return <VideoView player={player} style={styles.video} contentFit="contain" nativeControls />;
 }
@@ -49,9 +48,9 @@ export default function WatchVideoScreen() {
   const stageWidth = Math.round((height * 9) / 16);
   const [feedVideo, setFeedVideo] = useState<FeedVideo | null>(null);
   const [loading, setLoading] = useState(!!videoId);
-  // Drives VideoFeedItem's active/paused state - e.g. paused while viewing the actor's
-  // profile, since pushing it leaves this screen mounted underneath.
-  const [videoActive, setVideoActive] = useState(true);
+  // False while another screen (e.g. a profile) covers this one: it stays mounted underneath,
+  // so the video has to be paused or its sound would keep playing.
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     if (!videoId) return;
@@ -61,14 +60,10 @@ export default function WatchVideoScreen() {
     });
   }, [videoId]);
 
-  useFocusEffect(
-    useCallback(() => {
-      setVideoActive(true);
-    }, [])
-  );
-
   return (
     <View style={desktop ? styles.desktopContainer : styles.container}>
+      {/* Same light/dark page background as Spotlight. */}
+      {desktop ? <LinearGradient colors={palette.gradient} style={StyleSheet.absoluteFill} /> : null}
       <DesktopColumn desktop={desktop} style={[styles.desktopStage, { width: stageWidth, height }]}>
       {videoId ? (
         loading ? (
@@ -77,7 +72,7 @@ export default function WatchVideoScreen() {
           <VideoFeedItem
             video={feedVideo}
             height={height}
-            active={videoActive}
+            active={isFocused}
             initialShowComments={showComments === "1"}
             contentFit={desktop ? "contain" : "cover"}
           />
@@ -99,9 +94,6 @@ export default function WatchVideoScreen() {
         <Pressable
           style={styles.likerPill}
           onPress={() => {
-            // Pushing the profile leaves this screen mounted underneath, so its audio
-            // would otherwise keep playing behind the profile view.
-            setVideoActive(false);
             // actorId is always someone else - self-notifications are never created.
             goToUserProfile(actorId, null);
           }}

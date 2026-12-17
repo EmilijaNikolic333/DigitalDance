@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
 import { DesktopColumn } from "@/components/desktop-column";
@@ -22,7 +22,7 @@ import type { EventRating, Profile } from "@/lib/database.types";
 import { getPalette, type Palette } from "@/lib/theme";
 import { createChannel, supabase } from "@/lib/supabase";
 import { getMyApplications, getMyAppliedEventIds, type MyApplication } from "@/services/applications";
-import { signOut } from "@/services/auth";
+import { confirmLogout } from "@/lib/confirm-logout";
 import { getOwnEvents, type OwnEvent } from "@/services/events";
 import { getFollowCounts } from "@/services/follows";
 import { getOwnProfile } from "@/services/profiles";
@@ -99,12 +99,6 @@ export default function ProfileScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Website, wide window: profile card on the left, tabs on the right. Always false on phones.
   const desktop = useIsDesktop();
-
-  const confirmLogout = () =>
-    Alert.alert("Log out?", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: () => signOut() },
-    ]);
 
   // Deep-linked from a "rate reminder" notification - jump straight to where the rating UI is,
   // and scroll down to it too (it's well below the profile header/bio). Applied when the
@@ -393,9 +387,12 @@ export default function ProfileScreen() {
               <Text style={styles.editButtonSmallText}>Edit profile</Text>
             </Pressable>
 
-            <Pressable style={styles.logoutButtonSmall} onPress={confirmLogout}>
-              <Text style={styles.logoutSmallText}>Log out</Text>
-            </Pressable>
+            {/* Website, wide window: "Log out" is in the navigation bar instead. */}
+            {desktop ? null : (
+              <Pressable style={styles.logoutButtonSmall} onPress={confirmLogout}>
+                <Text style={styles.logoutSmallText}>Log out</Text>
+              </Pressable>
+            )}
           </View>
         </View>
 

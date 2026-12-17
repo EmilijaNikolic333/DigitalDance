@@ -96,7 +96,7 @@ export default function ExploreScreen() {
           value={city}
           onChangeText={setCity}
           placeholder="City"
-          placeholderTextColor={palette.textMuted}
+          placeholderTextColor={palette.raisedTextMuted}
           maxLength={60}
         />
       </View>
@@ -170,12 +170,12 @@ export default function ExploreScreen() {
               {event.title}
             </Text>
             <View style={styles.metaRow}>
-              <Ionicons name="calendar-outline" size={14} color={palette.textMuted} />
+              <Ionicons name="calendar-outline" size={14} color={palette.raisedTextMuted} />
               <Text style={styles.metaText}>{formatEventDate(event.event_date)}</Text>
             </View>
             {event.city ? (
               <View style={styles.metaRow}>
-                <Ionicons name="location-outline" size={14} color={palette.textMuted} />
+                <Ionicons name="location-outline" size={14} color={palette.raisedTextMuted} />
                 <Text style={styles.metaText} numberOfLines={1}>
                   {event.city}
                 </Text>
@@ -196,9 +196,8 @@ export default function ExploreScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
+      <SiteHeader />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <SiteHeader />
-
         <View style={styles.page}>
           <Text style={styles.title}>Auditions & dance events</Text>
           <Text style={styles.subtitle}>
@@ -229,23 +228,25 @@ function createStyles(p: Palette) {
     background: { flex: 1 },
     scroll: { paddingBottom: 60 },
     page: { width: "100%", maxWidth: 1200, alignSelf: "center", paddingHorizontal: 20 },
-    title: { fontSize: 32, fontWeight: "800", color: p.text, marginTop: 12 },
+    title: { fontSize: 32, fontWeight: "800", color: p.text, marginTop: 20 },
     subtitle: { fontSize: 16, color: p.text, opacity: 0.8, marginTop: 6, marginBottom: 20 },
     filters: { gap: 12, marginBottom: 20 },
     cityRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 22,
       paddingHorizontal: 16,
       maxWidth: 360,
     },
-    cityInput: { flex: 1, paddingVertical: 11, fontSize: 15, color: p.text },
+    cityInput: { flex: 1, paddingVertical: 11, fontSize: 15, color: p.raisedText },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: p.card },
-    chipSelected: { backgroundColor: p.selectedBg },
-    chipText: { color: p.text, fontWeight: "600", textTransform: "capitalize" },
+    chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder },
+    chipSelected: { backgroundColor: p.selectedBg, borderColor: p.selectedBg },
+    chipText: { color: p.raisedText, fontWeight: "600", textTransform: "capitalize" },
     chipTextSelected: { color: p.selectedText },
     clearText: { color: p.accent, fontWeight: "700" },
     columns: { flexDirection: "row", gap: 24, alignItems: "flex-start" },
@@ -253,15 +254,15 @@ function createStyles(p: Palette) {
     mapColumn: { flex: 1, position: "sticky" as "relative", top: 16 },
     list: { gap: 14, marginTop: 4 },
     count: { color: p.text, fontWeight: "700", marginBottom: 2 },
-    card: { flexDirection: "row", backgroundColor: p.card, borderRadius: 18, overflow: "hidden" },
+    card: { flexDirection: "row", backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder, borderRadius: 18, overflow: "hidden" },
     cover: { width: 120, minHeight: 120 },
     coverPlaceholder: { alignItems: "center", justifyContent: "center", backgroundColor: p.gradient[0] },
     cardBody: { flex: 1, padding: 14, gap: 4 },
-    cardType: { color: p.accent, fontWeight: "700", fontSize: 12, textTransform: "uppercase" },
-    cardTitle: { color: p.text, fontWeight: "800", fontSize: 17 },
+    cardType: { color: p.raisedAccent, fontWeight: "700", fontSize: 12, textTransform: "uppercase" },
+    cardTitle: { color: p.raisedText, fontWeight: "800", fontSize: 17 },
     metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-    metaText: { color: p.textMuted, fontSize: 13, flexShrink: 1 },
-    organizer: { color: p.text, fontSize: 13, marginTop: 2 },
+    metaText: { color: p.raisedTextMuted, fontSize: 13, flexShrink: 1 },
+    organizer: { color: p.raisedText, fontSize: 13, marginTop: 2 },
     emptyText: { color: p.text, fontSize: 15, marginTop: 30, textAlign: "center" },
   });
 }

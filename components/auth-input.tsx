@@ -27,17 +27,17 @@ export function AuthInput({ label, icon, isPassword, ...rest }: AuthInputProps) 
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.inputRow}>
-        <Ionicons name={icon} size={18} color={palette.text} style={styles.icon} />
+        <Ionicons name={icon} size={18} color={palette.raisedText} style={styles.icon} />
         <TextInput
           style={styles.input}
-          placeholderTextColor={palette.textMuted}
+          placeholderTextColor={palette.raisedTextMuted}
           secureTextEntry={secure}
           autoCapitalize="none"
           {...rest}
         />
         {isPassword && (
           <Pressable onPress={() => setSecure((s) => !s)} hitSlop={8}>
-            <Ionicons name={secure ? "eye-off-outline" : "eye-outline"} size={18} color={palette.text} />
+            <Ionicons name={secure ? "eye-off-outline" : "eye-outline"} size={18} color={palette.raisedText} />
           </Pressable>
         )}
       </View>
@@ -52,7 +52,9 @@ function createStyles(p: Palette) {
     inputRow: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 24,
       paddingHorizontal: 16,
       height: 48,
@@ -63,6 +65,6 @@ function createStyles(p: Palette) {
       elevation: 2,
     },
     icon: { marginRight: 10 },
-    input: { flex: 1, fontSize: 15, color: p.text },
+    input: { flex: 1, fontSize: 15, color: p.raisedText },
   });
 }

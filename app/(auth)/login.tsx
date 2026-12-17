@@ -16,10 +16,10 @@ import { AuthInput } from "@/components/auth-input";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { signIn } from "@/services/auth";
-import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
+import { WEB_FORM_CONTENT } from "@/lib/desktop-styles";
 
 export default function LoginScreen() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -28,18 +28,16 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     setError(null);
-    if (!email || !password) {
-      setError("Enter your email and password.");
+    if (!identifier.trim() || !password) {
+      setError("Enter your email or username and password.");
       return;
     }
     setLoading(true);
-    const { error: signInError } = await signIn(email.trim(), password);
+    const { error: signInError } = await signIn(identifier, password);
     setLoading(false);
     if (signInError) {
       setError(
-        signInError.message === "Invalid login credentials"
-          ? "Incorrect email or password."
-          : signInError.message
+        signInError === "Invalid login credentials" ? "Incorrect email/username or password." : signInError
       );
     }
     // A successful login updates the auth session -> root layout automatically switches to (tabs)
@@ -48,7 +46,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_FORM_CONTENT]} keyboardShouldPersistTaps="handled">
           <Image
             source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
             style={styles.logo}
@@ -58,12 +56,13 @@ export default function LoginScreen() {
           <Text style={styles.subtitle}>Login to continue.</Text>
 
           <AuthInput
-            label="Email"
-            icon="mail-outline"
-            value={email}
-            onChangeText={setEmail}
+            label="Email or username"
+            icon="person-outline"
+            value={identifier}
+            onChangeText={setIdentifier}
             keyboardType="email-address"
-            placeholder="you@email.com"
+            autoCorrect={false}
+            placeholder="you@email.com or username"
           />
           <AuthInput
             label="Password"

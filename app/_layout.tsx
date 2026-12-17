@@ -15,7 +15,7 @@ import { SavedProvider } from '@/contexts/saved-context';
 import { ThemeProvider as AppThemeProvider, useTheme } from '@/contexts/theme-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useNotificationListener } from '@/hooks/use-notification-listener';
-import { takePostLoginRedirect } from '@/lib/post-login-redirect';
+import { setLoginLanding, takePostLoginRedirect } from '@/lib/post-login-redirect';
 import { supabase } from '@/lib/supabase';
 import { signOut, syncProfileFromMetadata } from '@/services/auth';
 import { isBiometricAvailable } from '@/services/biometrics';
@@ -52,7 +52,9 @@ function RootLayoutContent() {
     const { data: subscription } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (Platform.OS === 'web' && event === 'SIGNED_IN' && newSession && !hadSessionRef.current) {
         justLoggedInRef.current = true;
+        setLoginLanding(true);
       }
+      if (!newSession) setLoginLanding(false);
       hadSessionRef.current = !!newSession;
       setSession(newSession);
       syncProfileFromMetadata(newSession);

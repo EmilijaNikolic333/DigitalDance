@@ -21,7 +21,7 @@ import type { Palette } from "@/lib/theme";
 import { cleanUsername, getUsernameError, USERNAME_TAKEN } from "@/lib/username";
 import { signUp } from "@/services/auth";
 import { isUsernameAvailable } from "@/services/profiles";
-import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
+import { WEB_FORM_CONTENT } from "@/lib/desktop-styles";
 
 export default function RegisterScreen() {
   const [fullName, setFullName] = useState("");
@@ -99,7 +99,8 @@ export default function RegisterScreen() {
     }
 
     if (data?.session) {
-      router.replace("/(tabs)/profile");
+      // On the website the root layout decides: back to the event they came from, or the profile.
+      if (Platform.OS !== "web") router.replace("/(tabs)/profile");
     } else {
       setInfo("Account created! Check your email to confirm your account, then log in.");
     }
@@ -108,7 +109,7 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <LinearGradient colors={palette.gradient} style={styles.background}>
-        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_PAGE_CONTENT]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scrollContent, WEB_FORM_CONTENT]} keyboardShouldPersistTaps="handled">
           <Image
             source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
             style={styles.logo}

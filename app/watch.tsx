@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -15,9 +16,13 @@ const WEB_CHROME_HEIGHT = 110;
 
 /** Bare player, for videos we don't have full Feed data for (no videoId passed). */
 function BarePlayer({ url }: { url: string }) {
-  const player = useVideoPlayer(url, (p) => {
-    p.play();
-  });
+  const player = useVideoPlayer(url);
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    if (isFocused) player.play();
+    else player.pause();
+  }, [isFocused, player]);
 
   return <VideoView player={player} style={styles.video} contentFit="contain" nativeControls />;
 }
@@ -26,6 +31,9 @@ export default function WatchVideoScreen() {
   const { url, videoId } = useLocalSearchParams<{ url: string; videoId?: string }>();
   const { height: windowHeight } = useWindowDimensions();
   const { palette } = useTheme();
+  // False while another screen (e.g. a profile) covers this one: it stays mounted underneath,
+  // so the video has to be paused or its sound would keep playing.
+  const isFocused = useIsFocused();
   // Website, wide window: the video sits centred in an upright frame, like on Spotlight.
   const desktop = useIsDesktop();
   const height = desktop ? Math.max(420, windowHeight - WEB_CHROME_HEIGHT) : windowHeight;
@@ -43,12 +51,14 @@ export default function WatchVideoScreen() {
 
   return (
     <View style={desktop ? styles.desktopContainer : styles.container}>
+      {/* Same light/dark page background as Spotlight. */}
+      {desktop ? <LinearGradient colors={palette.gradient} style={StyleSheet.absoluteFill} /> : null}
       <DesktopColumn desktop={desktop} style={[styles.desktopStage, { width: stageWidth, height }]}>
       {videoId ? (
         loading ? (
           <ActivityIndicator size="large" color="#fff" style={styles.loading} />
         ) : feedVideo ? (
-          <VideoFeedItem video={feedVideo} height={height} active contentFit={desktop ? "contain" : "cover"} />
+          <VideoFeedItem video={feedVideo} height={height} active={isFocused} contentFit={desktop ? "contain" : "cover"} />
         ) : (
           <BarePlayer url={url} />
         )

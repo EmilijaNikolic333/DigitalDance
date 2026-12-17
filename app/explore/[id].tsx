@@ -94,9 +94,8 @@ export default function ExploreEventScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
+      <SiteHeader returnTo={`/event/${id}`} />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <SiteHeader />
-
         <View style={styles.page}>
           <Pressable onPress={() => router.push("/explore")} style={styles.back}>
             <Ionicons name="arrow-back" size={18} color={palette.text} />
@@ -207,7 +206,7 @@ export default function ExploreEventScreen() {
 function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
-    scroll: { paddingBottom: 60 },
+    scroll: { paddingTop: 20, paddingBottom: 60 },
     page: { width: "100%", maxWidth: 820, alignSelf: "center", paddingHorizontal: 20 },
     back: { flexDirection: "row", alignItems: "center", gap: 6, marginVertical: 8 },
     backText: { color: p.text, fontWeight: "700" },

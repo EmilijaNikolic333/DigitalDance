@@ -17,6 +17,21 @@ export function clearPostLoginRedirect() {
   storage()?.removeItem(KEY);
 }
 
+let loginLanding: string | null = null;
+
+/**
+ * Remembers where this login leads: the saved path, or the profile. The public /explore pages,
+ * which may still be open underneath the login page, use it so they don't send the person
+ * somewhere else. Call with false when there is no new login (e.g. after logging out).
+ */
+export function setLoginLanding(justLoggedIn: boolean) {
+  loginLanding = justLoggedIn ? (storage()?.getItem(KEY) ?? "/profile") : null;
+}
+
+export function getLoginLanding(): string | null {
+  return loginLanding;
+}
+
 /** Returns the saved path once and clears it. */
 export function takePostLoginRedirect(): string | null {
   const s = storage();

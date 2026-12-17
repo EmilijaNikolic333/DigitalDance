@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 
+import { readFunctionErrorMessage } from "@/lib/edge-function-error";
 import { supabase } from "@/lib/supabase";
 
 export function signUp(
@@ -24,8 +25,29 @@ export function signUp(
   });
 }
 
-export function signIn(email: string, password: string) {
-  return supabase.auth.signInWithPassword({ email, password });
+/** Logs in with an email or a username (with or without "@" in front). */
+export async function signIn(emailOrUsername: string, password: string): Promise<{ error?: string }> {
+  const identifier = emailOrUsername.trim().replace(/^@/, "");
+
+  if (identifier.includes("@")) {
+    const { error } = await supabase.auth.signInWithPassword({ email: identifier, password });
+    return { error: error?.message };
+  }
+
+  // Supabase logs in by email only, and the app must not be able to look up someone's email,
+  // so the login-with-username Edge Function checks the password and returns just the session.
+  const { data, error } = await supabase.functions.invoke("login-with-username", {
+    body: { username: identifier.toLowerCase(), password },
+  });
+  if (error) {
+    // 400 is an answer about this login; anything else means the function itself isn't working.
+    if (error.context?.status === 400) return { error: await readFunctionErrorMessage(error) };
+    console.error("signIn with username failed:", error);
+    return { error: "Couldn't log in with a username right now. Try your email instead." };
+  }
+
+  const { error: sessionError } = await supabase.auth.setSession(data);
+  return { error: sessionError?.message };
 }
 
 export function signOut() {

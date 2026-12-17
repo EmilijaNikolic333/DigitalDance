@@ -165,7 +165,7 @@ export default function EventsWebScreen() {
             value={city}
             onChangeText={setCity}
             placeholder="City"
-            placeholderTextColor={palette.textMuted}
+            placeholderTextColor={palette.raisedTextMuted}
             maxLength={60}
           />
         </View>
@@ -326,16 +326,18 @@ function createStyles(p: Palette) {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
       borderRadius: 22,
       paddingHorizontal: 16,
       width: 320,
     },
-    cityInput: { flex: 1, paddingVertical: 11, fontSize: 15, color: p.text },
+    cityInput: { flex: 1, paddingVertical: 11, fontSize: 15, color: p.raisedText },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
-    chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: p.card },
-    chipSelected: { backgroundColor: p.selectedBg },
-    chipText: { color: p.text, fontWeight: "600", textTransform: "capitalize" },
+    chip: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder },
+    chipSelected: { backgroundColor: p.selectedBg, borderColor: p.selectedBg },
+    chipText: { color: p.raisedText, fontWeight: "600", textTransform: "capitalize" },
     chipTextSelected: { color: p.selectedText },
     clear: { paddingHorizontal: 8 },
     clearText: { color: p.accent, fontWeight: "700" },

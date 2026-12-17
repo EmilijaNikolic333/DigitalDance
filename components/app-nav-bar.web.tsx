@@ -4,7 +4,10 @@ import { type Href, router, usePathname } from "expo-router";
 import { type ComponentProps, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/contexts/theme-context";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { confirmLogout } from "@/lib/confirm-logout";
 import type { Palette } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -22,6 +25,7 @@ export function AppNavBar() {
   const { palette, darkMode } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const pathname = usePathname();
+  const desktop = useIsDesktop();
 
   return (
     <View style={styles.bar}>
@@ -49,6 +53,14 @@ export function AppNavBar() {
               </Pressable>
             );
           })}
+          {/* In a narrow window the button on the profile page is used instead. */}
+          {desktop ? (
+            <Pressable style={styles.logout} onPress={confirmLogout} accessibilityRole="button">
+              <Ionicons name="log-out-outline" size={18} color={palette.text} />
+              <Text style={styles.linkText}>Log out</Text>
+            </Pressable>
+          ) : null}
+          <ThemeToggle />
         </View>
       </View>
     </View>
@@ -70,8 +82,19 @@ function createStyles(p: Palette) {
       gap: 16,
     },
     logo: { width: 140, height: 40 },
-    links: { flexDirection: "row", gap: 6, flexWrap: "wrap", justifyContent: "center" },
+    links: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "center" },
     link: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
+    logout: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingVertical: 8,
+      paddingHorizontal: 14,
+      marginLeft: 8,
+      borderRadius: 20,
+      borderWidth: 1.5,
+      borderColor: p.buttonBg,
+    },
     linkActive: { backgroundColor: p.selectedBg },
     linkText: { color: p.text, fontWeight: "700", fontSize: 15 },
     linkTextActive: { color: p.selectedText },
