@@ -268,10 +268,28 @@ export function VideoFeedItem({
 
   // Tapping (or clicking) anywhere on the purple line continues the video from that point.
   const [trackWidth, setTrackWidth] = useState(0);
-  const seekTo = (x: number) => {
-    if (trackWidth <= 0 || !(player.duration > 0)) return;
-    const fraction = Math.min(1, Math.max(0, x / trackWidth));
+  const trackNode = useRef<unknown>(null);
+  const seekTo = (x: number, width: number) => {
+    if (!(width > 0) || !(player.duration > 0) || !Number.isFinite(x)) return;
+    const fraction = Math.min(1, Math.max(0, x / width));
     seekPlayer(player, fraction * player.duration);
+  };
+  const handleTrackPress = (e: { nativeEvent: unknown }) => {
+    const ev = e.nativeEvent as {
+      locationX?: number;
+      clientX?: number;
+      changedTouches?: ArrayLike<{ clientX: number }>;
+    };
+    if (Platform.OS === "web") {
+      // Browsers don't give locationX: measure the line on screen and use the pointer's x.
+      const el = trackNode.current as HTMLElement | null;
+      const clientX = ev.changedTouches?.[0]?.clientX ?? ev.clientX;
+      if (!el?.getBoundingClientRect || clientX == null) return;
+      const rect = el.getBoundingClientRect();
+      seekTo(clientX - rect.left, rect.width);
+    } else {
+      seekTo(ev.locationX ?? NaN, trackWidth);
+    }
   };
 
   return (
@@ -385,7 +403,10 @@ export function VideoFeedItem({
         <Pressable
           style={styles.progressHitArea}
           onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-          onPress={(e) => seekTo(e.nativeEvent.locationX)}
+          ref={(node) => {
+            trackNode.current = node;
+          }}
+          onPress={handleTrackPress}
           accessibilityRole="adjustable"
           accessibilityLabel="Video position"
         >
