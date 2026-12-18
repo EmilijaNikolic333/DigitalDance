@@ -1,7 +1,11 @@
 import type { Session } from "@supabase/supabase-js";
+import { Platform } from "react-native";
 
 import { readFunctionErrorMessage } from "@/lib/edge-function-error";
 import { supabase } from "@/lib/supabase";
+
+/** The website, where the link in the confirmation email leads (also for accounts made in the phone app). */
+const SITE_URL = "https://digitaldance.vercel.app";
 
 export function signUp(
   email: string,
@@ -14,6 +18,8 @@ export function signUp(
     email,
     password,
     options: {
+      // The page that says the email is confirmed; on the website the one it is open on (also locally).
+      emailRedirectTo: `${Platform.OS === "web" ? window.location.origin : SITE_URL}/email-confirmed`,
       data: {
         full_name: fullName,
         // Put into the profile by the database when the account is created.

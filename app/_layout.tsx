@@ -117,6 +117,7 @@ function RootLayoutContent() {
               {/* Public website pages, open with or without login. Web only: the mobile app never shows them. */}
               <Stack.Protected guard={Platform.OS === 'web'}>
                 <Stack.Screen name="explore" options={{ headerShown: false }} />
+                <Stack.Screen name="email-confirmed" options={{ headerShown: false, title: 'Email confirmed' }} />
               </Stack.Protected>
               <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
             </Stack>
