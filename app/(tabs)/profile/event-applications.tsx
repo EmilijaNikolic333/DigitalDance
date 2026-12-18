@@ -160,18 +160,18 @@ function createStyles(p: Palette) {
     list: { width: "100%", marginTop: 16 },
     card: {
       width: "100%",
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder,
       borderRadius: 16,
       padding: 14,
       marginBottom: 14,
     },
     cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
     cardInfo: { flex: 1 },
-    name: { fontSize: 15, fontWeight: "700", color: p.text },
-    statusText: { fontSize: 12, fontWeight: "700", color: p.accent, marginTop: 2 },
+    name: { fontSize: 15, fontWeight: "700", color: p.raisedText },
+    statusText: { fontSize: 12, fontWeight: "700", color: p.raisedAccent, marginTop: 2 },
     statusAccepted: { color: "#2E9E5B" },
     statusRejected: { color: "#D0342C" },
-    message: { fontSize: 13, color: p.text, lineHeight: 19, marginTop: 10 },
+    message: { fontSize: 13, color: p.raisedText, lineHeight: 19, marginTop: 10 },
     actionsRow: { flexDirection: "row", gap: 10, marginTop: 12 },
     actionButton: {
       flex: 1,
@@ -182,7 +182,7 @@ function createStyles(p: Palette) {
     },
     actionButtonAccept: { backgroundColor: "#2E9E5B" },
     actionButtonReject: { backgroundColor: "#D0342C" },
-    actionButtonText: { fontSize: 13, fontWeight: "700", color: p.text },
+    actionButtonText: { fontSize: 13, fontWeight: "700", color: p.raisedText },
     actionButtonTextActive: { color: "#fff" },
   });
 }

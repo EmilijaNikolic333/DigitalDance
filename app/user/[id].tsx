@@ -555,7 +555,7 @@ function createStyles(p: Palette) {
       borderRadius: 24,
     },
     followButtonActive: {
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard,
       borderWidth: 1.5,
       borderColor: p.accent,
     },

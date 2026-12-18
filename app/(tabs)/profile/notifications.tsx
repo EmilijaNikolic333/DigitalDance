@@ -278,12 +278,16 @@ function createStyles(p: Palette) {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder,
       borderRadius: 16,
       padding: 12,
       marginBottom: 10,
     },
-    rowUnread: { backgroundColor: p.gradient[1] },
+    // Dark mode: a brighter lilac than the read rows, so unread ones stand out.
+    rowUnread:
+      p.card === "#fff"
+        ? { backgroundColor: p.gradient[1] }
+        : { backgroundColor: p.appliedBg, borderColor: p.appliedBorder },
     iconWrap: {
       width: 38,
       height: 38,
@@ -294,9 +298,9 @@ function createStyles(p: Palette) {
     },
     iconWrapUnread: { backgroundColor: p.accent },
     rowInfo: { flex: 1, gap: 3 },
-    message: { fontSize: 13, color: p.text },
+    message: { fontSize: 13, color: p.raisedText },
     messageUnread: { fontWeight: "700" },
-    time: { fontSize: 11, color: p.textMuted, fontWeight: "700" },
+    time: { fontSize: 11, color: p.raisedTextMuted, fontWeight: "700" },
     unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: p.accent },
   });
 }

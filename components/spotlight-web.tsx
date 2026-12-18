@@ -344,7 +344,7 @@ const HIDDEN = { position: "absolute", width: 1, height: 1, opacity: 0, pointerE
 function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1, alignItems: "center" },
-    tabs: { flexDirection: "row", gap: 8, marginTop: 16, marginBottom: 14, backgroundColor: p.card, borderRadius: 24, padding: 4 },
+    tabs: { flexDirection: "row", gap: 8, marginTop: 16, marginBottom: 14, backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder, borderRadius: 24, padding: 4 },
     tab: { paddingVertical: 8, paddingHorizontal: 20, borderRadius: 20 },
     tabActive: { backgroundColor: p.selectedBg },
     tabText: { color: p.text, fontWeight: "700", fontSize: 15 },

@@ -101,11 +101,11 @@ function createStyles(p: Palette) {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder,
       borderRadius: 16,
       padding: 12,
     },
-    name: { flex: 1, fontSize: 14, fontWeight: "700", color: p.text },
+    name: { flex: 1, fontSize: 14, fontWeight: "700", color: p.raisedText },
     unblockButton: {
       backgroundColor: p.gradient[0],
       paddingVertical: 8,

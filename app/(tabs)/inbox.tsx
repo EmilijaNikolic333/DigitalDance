@@ -126,14 +126,14 @@ function createStyles(p: Palette) {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      backgroundColor: p.card,
+      backgroundColor: p.raisedCard, borderWidth: 1, borderColor: p.raisedCardBorder,
       borderRadius: 16,
       padding: 12,
       marginBottom: 10,
     },
     rowInfo: { flex: 1, gap: 2 },
-    name: { fontSize: 15, fontWeight: "700", color: p.text },
-    preview: { fontSize: 13, color: p.textMuted },
-    time: { fontSize: 11, color: p.textMuted, fontWeight: "700" },
+    name: { fontSize: 15, fontWeight: "700", color: p.raisedText },
+    preview: { fontSize: 13, color: p.raisedTextMuted },
+    time: { fontSize: 11, color: p.raisedTextMuted, fontWeight: "700" },
   });
 }
