@@ -18,7 +18,7 @@ import {
   View,
 } from "react-native";
 
-import { CameraRecorder } from "@/components/camera-recorder";
+import { CameraRecorder, canRecordVideo } from "@/components/camera-recorder";
 import { VideoPreviewModal } from "@/components/video-preview-modal";
 import { CharCounter } from "@/components/char-counter";
 import { MentionSuggestions } from "@/components/mention-suggestions";
@@ -242,8 +242,8 @@ export default function NewVideoScreen() {
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          {/* Browsers can't record through expo-camera, so the website only offers uploading. */}
-          {Platform.OS !== "web" ? (
+          {/* Website: only in browsers that can record MP4 (see camera-recorder.web.tsx). */}
+          {canRecordVideo() ? (
             <Pressable style={styles.sourceButton} onPress={recordWithCamera}>
               <Ionicons name="camera" size={20} color="#fff" />
               <Text style={styles.sourceButtonText}>Record with camera</Text>

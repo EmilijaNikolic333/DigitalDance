@@ -25,6 +25,11 @@ interface CameraRecorderProps {
   onRecorded: (uri: string, song: Song | null) => void;
 }
 
+/** The phone app can always record. The website checks the browser (camera-recorder.web.tsx). */
+export function canRecordVideo() {
+  return true;
+}
+
 const MAX_DURATION_SECONDS = 60;
 const COUNTDOWN_SECONDS = 3;
 const ACCENT = "#C06BE4";
