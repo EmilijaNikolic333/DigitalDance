@@ -3,9 +3,9 @@ import { useSyncExternalStore } from "react";
 
 import { supabase } from "@/lib/supabase";
 
-export type TourId = "welcome" | "spotlight" | "events" | "event" | "search" | "inbox" | "profile";
+export type TourId = "welcome" | "spotlight" | "events" | "event" | "apply" | "search" | "inbox" | "profile";
 
-const ALL_TOURS: TourId[] = ["welcome", "spotlight", "events", "event", "search", "inbox", "profile"];
+const ALL_TOURS: TourId[] = ["welcome", "spotlight", "events", "event", "apply", "search", "inbox", "profile"];
 
 /** Accounts made before the tips existed don't get them on their own, only from the profile menu. */
 const TOURS_SINCE = new Date("2026-12-17T00:00:00Z").getTime();

@@ -1,7 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "expo-router";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Platform, Pressable, type ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from "react-native";
+import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Modal,
+  Platform,
+  Pressable,
+  type ScrollViewInstance,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/contexts/theme-context";
@@ -35,6 +45,14 @@ interface Rect {
   height: number;
 }
 
+interface Area {
+  width: number;
+  height: number;
+  /** Space at the top and bottom that is covered (notch, home indicator) and can't hold a tip. */
+  top: number;
+  bottom: number;
+}
+
 /** Lets the page settle (opening animation, pictures) before the first tip. */
 const START_DELAY_MS = 800;
 const SCROLL_DELAY_MS = 450;
@@ -42,33 +60,57 @@ const SCROLL_DELAY_MS = 450;
 const PADDING = 6;
 const ARROW = 34;
 const MARGIN = 16;
-/** Height of the phone app's native tab bar, without the space below it. */
-const TAB_BAR_HEIGHT = Platform.OS === "android" ? 80 : 49;
+
+/**
+ * Website: the tips cover the whole window, the navigation bar included, and parts are found by
+ * their place in the window. Phone app: the tips cover the page they are put in (the tab bar
+ * stays visible below), and parts are found by their place in that page. Pages opened as a
+ * separate sheet sit lower than the window's top, so window positions would be off there.
+ */
+const IN_PAGE = Platform.OS !== "web";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function measure(ref: RefObject<ViewInstance | null>): Promise<Rect | null> {
+function measure(ref: RefObject<ViewInstance | null>, page: ViewInstance | null): Promise<Rect | null> {
   return new Promise((resolve) => {
-    if (!ref.current) return resolve(null);
-    ref.current.measureInWindow((x, y, width, height) =>
-      resolve(width > 0 && height > 0 ? { x, y, width, height } : null)
-    );
+    const element = ref.current;
+    if (!element) return resolve(null);
+    const done = (x: number, y: number, width: number, height: number) =>
+      resolve(width > 0 && height > 0 ? { x, y, width, height } : null);
+    if (!IN_PAGE) return element.measureInWindow(done);
+    if (!page) return resolve(null);
+    element.measureLayout(page, done, () => resolve(null));
   });
 }
 
 /**
  * Tips for someone's first visit to a page: the page is darkened except for one part at a time,
  * with an arrow and a short explanation. Every page has its own tips; the very first one also
- * explains how to get around the app.
+ * explains how to get around the app. Put it as the last child of the page's outermost view.
  */
 export function PageTour({ id, steps, ready, scroll, hasNavigation = true }: PageTourProps) {
   const { isPending, markSeen, skipAll } = useTours();
   const isFocused = useIsFocused();
   const desktop = useIsDesktop();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const windowSize = useWindowDimensions();
 
-  const pending = isPending(id) && ready && isFocused;
+  // Phone app: an empty view over the whole page; positions and the size are taken from it.
+  const pageRef = useRef<ViewInstance>(null);
+  const [pageSize, setPageSize] = useState<{ width: number; height: number } | null>(null);
+
+  const area: Area = IN_PAGE
+    ? {
+        width: pageSize?.width ?? windowSize.width,
+        height: pageSize?.height ?? windowSize.height,
+        // Tab pages start at the top of the screen and end above the tab bar; the others
+        // (opened over them) start below the status bar and reach the bottom of the screen.
+        top: hasNavigation ? insets.top : 0,
+        bottom: hasNavigation ? 0 : insets.bottom,
+      }
+    : { width: windowSize.width, height: windowSize.height, top: 0, bottom: 0 };
+
+  const pending = isPending(id) && ready && isFocused && (!IN_PAGE || !!pageSize);
   const welcome = hasNavigation && isPending("welcome");
 
   const [current, setCurrent] = useState<{ steps: TourStep[]; index: number; rect: Rect | null } | null>(null);
@@ -91,25 +133,23 @@ export function PageTour({ id, steps, ready, scroll, hasNavigation = true }: Pag
   /** Finds the step's target, scrolling to it if needed. Undefined: can't be shown. */
   const locate = async (step: TourStep): Promise<Rect | null | undefined> => {
     if (!step.target) return null;
-    if (step.target === navigationTarget && Platform.OS !== "web") {
-      // The tab bar is drawn by the phone's system, so its place is worked out instead of measured.
-      const barHeight = TAB_BAR_HEIGHT + insets.bottom;
-      return { x: 0, y: height - barHeight, width, height: barHeight };
+    if (step.target === navigationTarget && IN_PAGE) {
+      // The tab bar is right below the page: the arrow points at the page's bottom edge.
+      return { x: 0, y: area.height, width: area.width, height: 0 };
     }
 
-    // Room for the bars over the page: the website's navigation, the phone's notch and tab bar.
-    const topEdge = Platform.OS === "web" ? 0 : insets.top;
-    const bottomEdge = height - insets.bottom - (Platform.OS === "web" ? 0 : TAB_BAR_HEIGHT);
-    const fits = (r: Rect) => r.y >= topEdge && r.y + Math.min(r.height, height / 2) <= bottomEdge;
+    const page = pageRef.current;
+    const fits = (r: Rect) =>
+      r.y >= area.top && r.y + Math.min(r.height, area.height / 2) <= area.height - area.bottom;
 
-    let rect = await measure(step.target);
+    let rect = await measure(step.target, page);
     if (rect && !fits(rect) && scroll) {
-      const top = await measure(scroll.top);
+      const top = await measure(scroll.top, page);
       if (!top) return undefined;
       scrolledRef.current = true;
-      scrollTo(Math.max(0, rect.y - top.y - height * 0.2));
+      scrollTo(Math.max(0, rect.y - top.y - area.height * 0.2));
       await wait(SCROLL_DELAY_MS);
-      rect = await measure(step.target);
+      rect = await measure(step.target, page);
     }
     return rect && fits(rect) ? rect : undefined;
   };
@@ -163,17 +203,16 @@ export function PageTour({ id, steps, ready, scroll, hasNavigation = true }: Pag
   // The window was resized or the phone turned: find the target again.
   useEffect(() => {
     latest.current.relocate();
-  }, [width, height]);
+  }, [area.width, area.height]);
 
   const onNext = useCallback(() => {
     if (current) show(current.steps, current.index + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
-  if (!current) return null;
-
-  return (
+  const overlay = current ? (
     <TourOverlay
+      area={area}
       step={current.steps[current.index]}
       rect={current.rect}
       position={current.index + 1}
@@ -184,10 +223,38 @@ export function PageTour({ id, steps, ready, scroll, hasNavigation = true }: Pag
         skipAll();
       }}
     />
+  ) : null;
+
+  if (!IN_PAGE) {
+    return overlay ? (
+      <Modal visible transparent animationType="fade" onRequestClose={onNext}>
+        {overlay}
+      </Modal>
+    ) : null;
+  }
+
+  // Only pages whose tips haven't been seen yet need the view to measure against.
+  if (!isPending(id) && !current) return null;
+  return (
+    <View
+      ref={pageRef}
+      style={current ? styles.page : styles.pageIdle}
+      pointerEvents={current ? "auto" : "none"}
+      collapsable={false}
+      onLayout={(e) => setPageSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+    >
+      {overlay}
+    </View>
   );
 }
 
+const styles = StyleSheet.create({
+  page: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, elevation: 1000 },
+  pageIdle: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+});
+
 interface TourOverlayProps {
+  area: Area;
   step: TourStep;
   rect: Rect | null;
   position: number;
@@ -196,23 +263,25 @@ interface TourOverlayProps {
   onSkip: () => void;
 }
 
-function TourOverlay({ step, rect, position, total, onNext, onSkip }: TourOverlayProps) {
+function TourOverlay({ area, step, rect, position, total, onNext, onSkip }: TourOverlayProps) {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
   const [bubbleHeight, setBubbleHeight] = useState(170);
+  const { width, height } = area;
 
   const bubbleWidth = Math.min(340, width - 2 * MARGIN);
   const last = position === total;
+  // A part with no height is an edge (the tab bar below the page): no frame around it.
+  const edge = rect?.height === 0;
+  const padding = edge ? 0 : PADDING;
 
-  // The highlighted part, kept inside the window.
+  // The highlighted part, kept inside the area.
   const hole = rect
     ? {
-        left: Math.max(0, rect.x - PADDING),
-        top: Math.max(0, rect.y - PADDING),
-        right: Math.min(width, rect.x + rect.width + PADDING),
-        bottom: Math.min(height, rect.y + rect.height + PADDING),
+        left: Math.max(0, rect.x - padding),
+        top: Math.min(height, Math.max(0, rect.y - padding)),
+        right: Math.min(width, rect.x + rect.width + padding),
+        bottom: Math.min(height, rect.y + rect.height + padding),
       }
     : null;
 
@@ -226,10 +295,10 @@ function TourOverlay({ step, rect, position, total, onNext, onSkip }: TourOverla
     const arrowLeft = Math.min(Math.max(center - ARROW / 2, MARGIN / 2), width - ARROW - MARGIN / 2);
     bubbleLeft = Math.min(Math.max(center - bubbleWidth / 2, MARGIN), width - bubbleWidth - MARGIN);
 
-    if (height - insets.bottom - hole.bottom >= needed) {
+    if (height - area.bottom - hole.bottom >= needed) {
       bubbleTop = hole.bottom + ARROW;
       arrow = { left: arrowLeft, top: hole.bottom, icon: "arrow-up" };
-    } else if (hole.top - insets.top >= needed) {
+    } else if (hole.top - area.top >= needed) {
       bubbleTop = hole.top - ARROW - bubbleHeight;
       arrow = { left: arrowLeft, top: hole.top - ARROW, icon: "arrow-down" };
     } else if (hole.left >= bubbleWidth + ARROW + MARGIN) {
@@ -237,67 +306,72 @@ function TourOverlay({ step, rect, position, total, onNext, onSkip }: TourOverla
       const middle = (hole.top + hole.bottom) / 2;
       bubbleLeft = hole.left - ARROW - bubbleWidth;
       bubbleTop = Math.min(
-        Math.max(middle - bubbleHeight / 2, insets.top + MARGIN),
-        height - insets.bottom - bubbleHeight - MARGIN
+        Math.max(middle - bubbleHeight / 2, area.top + MARGIN),
+        height - area.bottom - bubbleHeight - MARGIN
       );
       arrow = { left: hole.left - ARROW, top: middle - ARROW / 2, icon: "arrow-forward" };
     } else {
       // No room around it: over the bottom of the highlighted part.
-      bubbleTop = height - insets.bottom - bubbleHeight - MARGIN;
+      bubbleTop = height - area.bottom - bubbleHeight - MARGIN;
     }
   }
 
-  return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onNext}>
-      <View style={styles.overlay}>
-        {hole ? (
-          <>
-            <View style={[styles.dim, { left: 0, right: 0, top: 0, height: hole.top }]} />
-            <View style={[styles.dim, { left: 0, right: 0, top: hole.bottom, bottom: 0 }]} />
-            <View style={[styles.dim, { left: 0, width: hole.left, top: hole.top, height: hole.bottom - hole.top }]} />
-            <View style={[styles.dim, { left: hole.right, right: 0, top: hole.top, height: hole.bottom - hole.top }]} />
-            <View
-              style={[
-                styles.ring,
-                { left: hole.left, top: hole.top, width: hole.right - hole.left, height: hole.bottom - hole.top },
-              ]}
-            />
-          </>
-        ) : (
-          <View style={[styles.dim, StyleSheet.absoluteFill]} />
+  let dims: ReactNode;
+  if (hole) {
+    dims = (
+      <>
+        <View style={[styles.dim, { left: 0, right: 0, top: 0, height: hole.top }]} />
+        <View style={[styles.dim, { left: 0, right: 0, top: hole.bottom, bottom: 0 }]} />
+        <View style={[styles.dim, { left: 0, width: hole.left, top: hole.top, height: hole.bottom - hole.top }]} />
+        <View style={[styles.dim, { left: hole.right, right: 0, top: hole.top, height: hole.bottom - hole.top }]} />
+        {edge ? null : (
+          <View
+            style={[
+              styles.ring,
+              { left: hole.left, top: hole.top, width: hole.right - hole.left, height: hole.bottom - hole.top },
+            ]}
+          />
         )}
+      </>
+    );
+  } else {
+    dims = <View style={[styles.dim, StyleSheet.absoluteFill]} />;
+  }
 
-        {arrow ? (
-          <View style={[styles.arrow, { left: arrow.left, top: arrow.top }]}>
-            <Ionicons name={arrow.icon} size={ARROW - 4} color="#fff" />
-          </View>
-        ) : null}
+  return (
+    <View style={styles.overlay}>
+      {dims}
 
-        <View
-          style={[styles.bubble, { left: bubbleLeft, top: bubbleTop, width: bubbleWidth }]}
-          onLayout={(e) => setBubbleHeight(e.nativeEvent.layout.height)}
-          accessibilityViewIsModal
-          // The browser puts the focus on the first thing that takes it; not on "Skip all tips".
-          tabIndex={-1}
-        >
-          <Text style={styles.title}>{step.title}</Text>
-          <Text style={styles.text}>{step.text}</Text>
-          <View style={styles.footer}>
-            <Text style={styles.count}>{total > 1 ? `${position} of ${total}` : ""}</Text>
-            <View style={styles.buttons}>
-              {last ? null : (
-                <Pressable onPress={onSkip} hitSlop={10} accessibilityRole="button">
-                  <Text style={styles.skip}>Skip all tips</Text>
-                </Pressable>
-              )}
-              <Pressable style={styles.next} onPress={onNext} accessibilityRole="button">
-                <Text style={styles.nextText}>{last ? "Got it" : "Next"}</Text>
+      {arrow ? (
+        <View style={[styles.arrow, { left: arrow.left, top: arrow.top }]}>
+          <Ionicons name={arrow.icon} size={ARROW - 4} color="#fff" />
+        </View>
+      ) : null}
+
+      <View
+        style={[styles.bubble, { left: bubbleLeft, top: bubbleTop, width: bubbleWidth }]}
+        onLayout={(e) => setBubbleHeight(e.nativeEvent.layout.height)}
+        accessibilityViewIsModal
+        // The browser puts the focus on the first thing that takes it; not on "Skip all tips".
+        tabIndex={-1}
+      >
+        <Text style={styles.title}>{step.title}</Text>
+        <Text style={styles.text}>{step.text}</Text>
+        <View style={styles.footer}>
+          <Text style={styles.count}>{total > 1 ? `${position} of ${total}` : ""}</Text>
+          <View style={styles.buttons}>
+            {last ? null : (
+              <Pressable onPress={onSkip} hitSlop={10} accessibilityRole="button">
+                <Text style={styles.skip}>Skip all tips</Text>
               </Pressable>
-            </View>
+            )}
+            <Pressable style={styles.next} onPress={onNext} accessibilityRole="button">
+              <Text style={styles.nextText}>{last ? "Got it" : "Next"}</Text>
+            </Pressable>
           </View>
         </View>
       </View>
-    </Modal>
+    </View>
   );
 }
 

@@ -85,6 +85,9 @@ export default function EventDetailScreen() {
   const topRef = useRef<ViewInstance>(null);
   const actionsRef = useRef<ViewInstance>(null);
   const signUpRef = useRef<ViewInstance>(null);
+  const suggestRef = useRef<ViewInstance>(null);
+  const messageRef = useRef<ViewInstance>(null);
+  const sendRef = useRef<ViewInstance>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Website, wide window: details on the left, date, map and sign-up on the right.
@@ -414,7 +417,7 @@ export default function EventDetailScreen() {
             <Text style={styles.modalTitle}>Sign up for this event</Text>
             <Text style={styles.modalSubtitle}>Add a message for the organizer (optional).</Text>
 
-            <Pressable style={styles.suggestButton} onPress={handleSuggestMessage} disabled={suggesting}>
+            <Pressable ref={suggestRef} style={styles.suggestButton} onPress={handleSuggestMessage} disabled={suggesting}>
               {suggesting ? (
                 <ActivityIndicator size="small" color={palette.accent} />
               ) : (
@@ -425,6 +428,7 @@ export default function EventDetailScreen() {
               )}
             </Pressable>
 
+            <View ref={messageRef} collapsable={false}>
             <TextInput
               style={styles.modalInput}
               value={message}
@@ -434,14 +438,37 @@ export default function EventDetailScreen() {
               multiline
               maxLength={LIMITS.applicationMessage}
             />
+            </View>
             <CharCounter value={message} max={LIMITS.applicationMessage} />
 
             {applyError ? <Text style={styles.error}>{applyError}</Text> : null}
 
-            <Pressable style={styles.signUpButton} onPress={handleApply} disabled={submitting}>
+            <Pressable ref={sendRef} style={styles.signUpButton} onPress={handleApply} disabled={submitting}>
               {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.signUpButtonText}>Sign up</Text>}
             </Pressable>
           </View>
+          <PageTour
+            id="apply"
+            ready={showApplyModal}
+            hasNavigation={false}
+            steps={[
+              {
+                target: messageRef,
+                title: "Introduce yourself",
+                text: "Write a few words for the organizer: your experience, styles and why you would like to join. You can also leave it empty.",
+              },
+              {
+                target: suggestRef,
+                title: "Not sure what to write?",
+                text: "Tap Suggest message and we will write one from your profile and the event. You can change it before sending.",
+              },
+              {
+                target: sendRef,
+                title: "Send your application",
+                text: "The organizer sees your profile and message. You will get a notification with the answer, and it will also be in your Profile, under Applications.",
+              },
+            ]}
+          />
         </View>
       </Modal>
 
@@ -459,7 +486,7 @@ export default function EventDetailScreen() {
           {
             target: signUpRef,
             title: "Sign up here",
-            text: "You can add a message for the organizer. The answer will be in your Profile, under Applications.",
+            text: "Tap here to apply. You can add a message for the organizer, and the answer will be in your Profile, under Applications.",
           },
         ]}
       />
