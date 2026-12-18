@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -130,6 +131,13 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
   const video = activeVideos[current];
 
   const count = activeVideos.length;
+  // The videos either side of this one start downloading now, so moving on doesn't wait.
+  const nextVideo = activeVideos[current + 1];
+  const previousVideo = current > 0 ? activeVideos[current - 1] : undefined;
+  useEffect(() => {
+    const covers = [nextVideo?.thumbnail_url, previousVideo?.thumbnail_url].filter((u): u is string => !!u);
+    if (covers.length > 0) Image.prefetch(covers);
+  }, [nextVideo, previousVideo]);
   const goNext = useCallback(() => setIndex((i) => Math.min(i + 1, count - 1)), [count]);
   const goPrev = useCallback(() => setIndex((i) => Math.max(i - 1, 0)), []);
 
@@ -252,6 +260,13 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
             onNeedsAccount={visitor ? askToJoin : undefined}
             railRef={railRef}
           />
+          {/* Out of sight: the browser downloads the next video (and its song) ahead of time. */}
+          {nextVideo ? (
+            <>
+              <video key={nextVideo.id} src={nextVideo.video_url} preload="auto" muted playsInline style={HIDDEN} />
+              {nextVideo.song_preview_url ? <audio src={nextVideo.song_preview_url} preload="auto" style={HIDDEN} /> : null}
+            </>
+          ) : null}
         </View>
 
         {showButtons ? (
@@ -322,6 +337,9 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
     </LinearGradient>
   );
 }
+
+/** A media element kept on the page but not visible or clickable. */
+const HIDDEN = { position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" } as const;
 
 function createStyles(p: Palette) {
   return StyleSheet.create({

@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEvent } from "expo";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useVideoPlayer, type VideoPlayer, VideoView } from "expo-video";
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View, type ViewInstance } from "react-native";
+import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View, type ViewInstance } from "react-native";
 
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
@@ -107,6 +108,13 @@ export function VideoFeedItem({
     currentOffsetFromLive: null,
     bufferedPosition: player.bufferedPosition,
   });
+  const { status } = useEvent(player, "statusChange", { status: player.status });
+  // Website: the cover is shown until the video's first frame is ready, with a spinner while it
+  // loads, instead of a black box. The phone app already shows the first frame quickly.
+  const [frameShown, setFrameShown] = useState(false);
+  if (!frameShown && (isPlaying || currentTime > 0)) setFrameShown(true);
+  const showPoster = Platform.OS === "web" && !frameShown && !!video.thumbnail_url;
+  const loadingVideo = Platform.OS === "web" && status === "loading";
 
   // Counts as a fresh view every time this video becomes the active/visible one
   // again (scroll away and back), not just the first time it's ever seen. The shown
@@ -259,8 +267,15 @@ export function VideoFeedItem({
         <VideoView playsInline player={player} style={VIDEO_FILL} contentFit={contentFit} nativeControls={false} />
       </Pressable>
       {hasSong ? <SongAudio player={songPlayer} /> : null}
+      {showPoster ? (
+        <Image source={{ uri: video.thumbnail_url ?? undefined }} style={styles.poster} contentFit={contentFit} pointerEvents="none" />
+      ) : null}
 
-      {!isPlaying ? (
+      {loadingVideo ? (
+        <View style={styles.playOverlay} pointerEvents="none">
+          <ActivityIndicator size="large" color="#fff" />
+        </View>
+      ) : !isPlaying ? (
         <View style={styles.playOverlay} pointerEvents="none">
           <Ionicons name="play" size={56} color="rgba(255,255,255,0.9)" />
         </View>
@@ -385,6 +400,7 @@ const TEXT_SHADOW = {
 
 const styles = StyleSheet.create({
   container: { width: "100%", backgroundColor: "#000" },
+  poster: { ...StyleSheet.absoluteFill },
   playOverlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
