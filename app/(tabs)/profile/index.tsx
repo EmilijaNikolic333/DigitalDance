@@ -935,7 +935,15 @@ export default function ProfileScreen() {
             key: "tips",
             label: "Show tips again",
             icon: "help-circle-outline",
-            onPress: restartTours,
+            onPress: () => {
+              // Opened from a notification, the page keeps its tab in the address, which holds
+              // the tips back (they wait for the scroll to that tab): start from the top instead.
+              if (tabParam || eventsSubTabParam || applicationsSubTabParam) {
+                router.setParams({ tab: undefined, eventsSubTab: undefined, applicationsSubTab: undefined });
+              }
+              scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+              restartTours();
+            },
           },
           {
             key: "blocked",

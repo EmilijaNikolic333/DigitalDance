@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { type Href, router, usePathname } from "expo-router";
-import { type ComponentProps, useMemo } from "react";
+import { type ComponentProps, useEffect, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { NavMenu } from "@/components/nav-menu";
@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { confirmLogout } from "@/lib/confirm-logout";
+import { preloadFeed } from "@/lib/feed-cache";
 import type { Palette } from "@/lib/theme";
 import { setNavigationTarget } from "@/lib/tour-navigation";
 
@@ -31,6 +32,11 @@ export function AppNavBar() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   const pathname = usePathname();
   const desktop = useIsDesktop();
+
+  // Logged-in pages: Spotlight starts loading now, so it opens without waiting.
+  useEffect(() => {
+    preloadFeed();
+  }, []);
 
   const logo = (
     <Pressable onPress={() => router.navigate("/")} accessibilityRole="link">

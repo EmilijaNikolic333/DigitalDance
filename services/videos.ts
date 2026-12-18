@@ -107,18 +107,18 @@ async function enrichVideos(videos: Video[]): Promise<FeedVideo[]> {
   if (videos.length === 0) return [];
 
   const userIds = [...new Set(videos.map((v) => v.user_id))];
-  const { data: profiles } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", userIds);
 
-  const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
-
+  // Read from storage on the device, no request.
   const {
     data: { session },
   } = await supabase.auth.getSession();
   const currentUserId = session?.user?.id;
 
+  // All at once rather than one after another: each request is a round trip to the server.
   const videoIds = videos.map((v) => v.id);
-  const [{ data: likes }, commentsCountByVideo, { data: followingRows }, { data: savedRows }, { data: repostedRows }] =
+  const [{ data: profiles }, { data: likes }, commentsCountByVideo, { data: followingRows }, { data: savedRows }, { data: repostedRows }] =
     await Promise.all([
+      supabase.from("profiles").select("id, full_name, avatar_url").in("id", userIds),
       supabase.from("likes").select("video_id, user_id").in("video_id", videoIds),
       getCountByVideoId("comments", videoIds),
       currentUserId
@@ -139,6 +139,7 @@ async function enrichVideos(videos: Video[]): Promise<FeedVideo[]> {
     if (like.user_id === currentUserId) likedByMe.add(like.video_id);
   }
 
+  const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
   const followingSet = new Set((followingRows ?? []).map((f) => f.following_id));
   const savedSet = new Set((savedRows ?? []).map((r) => r.video_id));
   const repostedSet = new Set((repostedRows ?? []).map((r) => r.video_id));
@@ -158,18 +159,20 @@ async function enrichVideos(videos: Video[]): Promise<FeedVideo[]> {
 
 export async function getFeedVideos(): Promise<{ data: FeedVideo[]; error?: string }> {
   try {
-    const blockedIds = await getBlockedUserIds();
-
-    let query = supabase.from("videos").select("*").eq("is_hidden", false).order("created_at", { ascending: false });
-    if (blockedIds.length > 0) query = query.not("user_id", "in", `(${blockedIds.join(",")})`);
-    const { data: videos, error } = await query;
+    // Both at once; blocked people's videos are then left out here instead of in the query.
+    const [blockedIds, { data: allVideos, error }] = await Promise.all([
+      getBlockedUserIds(),
+      supabase.from("videos").select("*").eq("is_hidden", false).order("created_at", { ascending: false }),
+    ]);
+    const blocked = new Set(blockedIds);
+    const videos = ((allVideos as Video[]) ?? []).filter((v) => !blocked.has(v.user_id));
 
     if (error) {
       console.error("getFeedVideos failed:", error.message, error);
       return { data: [], error: error.message };
     }
 
-    return { data: await enrichVideos((videos as Video[]) ?? []) };
+    return { data: await enrichVideos(videos) };
   } catch (err) {
     console.error("getFeedVideos failed:", err);
     return { data: [], error: err instanceof Error ? err.message : "Network error" };

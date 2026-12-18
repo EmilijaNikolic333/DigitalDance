@@ -79,7 +79,17 @@ function measure(ref: RefObject<ViewInstance | null>, page: ViewInstance | null)
       resolve(width > 0 && height > 0 ? { x, y, width, height } : null);
     if (!IN_PAGE) return element.measureInWindow(done);
     if (!page) return resolve(null);
-    element.measureLayout(page, done, () => resolve(null));
+    // measureLayout only works when the page view is an ancestor of the part, which the tips view
+    // (a sibling laid over the page) often isn't. Then both window positions are compared instead.
+    const fromWindow = () =>
+      page.measureInWindow((pageX, pageY) =>
+        element.measureInWindow((x, y, width, height) => done(x - pageX, y - pageY, width, height)),
+      );
+    element.measureLayout(
+      page,
+      (x, y, width, height) => (width > 0 && height > 0 ? done(x, y, width, height) : fromWindow()),
+      fromWindow,
+    );
   });
 }
 

@@ -16,7 +16,8 @@ import {
   isRecommendationsStale,
   refreshFeedRecommendations,
 } from "@/services/recommendations";
-import { type FeedVideo, getFeedVideos, getRecommendedFeedVideos } from "@/services/videos";
+import { getCachedFeed, loadFeed } from "@/lib/feed-cache";
+import { type FeedVideo, getRecommendedFeedVideos } from "@/services/videos";
 
 type FeedTab = "spotlight" | "recommended";
 type RecommendedVideo = FeedVideo & { reason: string };
@@ -54,10 +55,11 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
   const [showJoin, setShowJoin] = useState(false);
   const askToJoin = useCallback(() => setShowJoin(true), []);
 
-  const [videos, setVideos] = useState<FeedVideo[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Shown at once from the last visit (or from loading ahead after login), then refreshed.
+  const [videos, setVideos] = useState<FeedVideo[]>(() => getCachedFeed() ?? []);
+  const [loading, setLoading] = useState(() => !getCachedFeed());
   const [error, setError] = useState<string | null>(null);
-  const hasLoadedRef = useRef(false);
+  const hasLoadedRef = useRef(!!getCachedFeed());
 
   const [recommendedVideos, setRecommendedVideos] = useState<RecommendedVideo[]>([]);
   const [recommendedLoaded, setRecommendedLoaded] = useState(false);
@@ -66,7 +68,9 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
 
   const load = useCallback(() => {
     if (!hasLoadedRef.current) setLoading(true);
-    getFeedVideos().then(({ data, error: loadError }) => {
+    loadFeed().then(({ data, error: loadError }) => {
+      // A failed refresh keeps the videos already on screen.
+      if (loadError && hasLoadedRef.current) return;
       setVideos(data);
       setError(loadError ?? null);
       setLoading(false);
