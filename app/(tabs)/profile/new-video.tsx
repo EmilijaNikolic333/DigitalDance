@@ -28,6 +28,7 @@ import { DANCE_STYLES } from "@/lib/profile-options";
 import { supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
 import { useMentionInput } from "@/hooks/use-mention-input";
+import { SongResultList } from "@/components/song-result-list";
 import { useSongSearch } from "@/hooks/use-song-search";
 import type { Song } from "@/services/music";
 import { createVideo, uploadVideoFile, uploadVideoThumbnail } from "@/services/videos";
@@ -376,26 +377,13 @@ export default function NewVideoScreen() {
                 placeholderTextColor={palette.textMuted}
               />
               {searching ? <ActivityIndicator color={palette.text} style={{ marginBottom: 12 }} /> : null}
-              {songResults.map((song) => (
-                <Pressable
-                  key={song.id}
-                  style={styles.songResultRow}
-                  onPress={() => {
-                    setSelectedSong(song);
-                    resetSongSearch();
-                  }}
-                >
-                  <Image source={{ uri: song.artworkUrl }} style={styles.songArtwork} />
-                  <View style={styles.songInfo}>
-                    <Text style={styles.songTitle} numberOfLines={1}>
-                      {song.title}
-                    </Text>
-                    <Text style={styles.songArtist} numberOfLines={1}>
-                      {song.artist}
-                    </Text>
-                  </View>
-                </Pressable>
-              ))}
+              <SongResultList
+                songs={songResults}
+                onSelect={(song) => {
+                  setSelectedSong(song);
+                  resetSongSearch();
+                }}
+              />
             </>
           )}
 

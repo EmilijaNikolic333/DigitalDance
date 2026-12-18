@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from "expo-camera";
 import { useVideoPlayer } from "expo-video";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +15,7 @@ import {
   View,
 } from "react-native";
 
+import { SongResultList } from "@/components/song-result-list";
 import { useSongSearch } from "@/hooks/use-song-search";
 import type { Song } from "@/services/music";
 
@@ -300,27 +300,15 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
-                {songResults.map((song) => (
-                  <Pressable
-                    key={song.id}
-                    style={styles.songResultRow}
-                    onPress={() => {
-                      setSelectedSong(song);
-                      resetSongSearch();
-                      setShowSongPicker(false);
-                    }}
-                  >
-                    <Image source={{ uri: song.artworkUrl }} style={styles.songArtwork} />
-                    <View style={styles.songResultInfo}>
-                      <Text style={styles.songResultTitle} numberOfLines={1}>
-                        {song.title}
-                      </Text>
-                      <Text style={styles.songResultArtist} numberOfLines={1}>
-                        {song.artist}
-                      </Text>
-                    </View>
-                  </Pressable>
-                ))}
+                <SongResultList
+                  songs={songResults}
+                  variant="dark"
+                  onSelect={(song) => {
+                    setSelectedSong(song);
+                    resetSongSearch();
+                    setShowSongPicker(false);
+                  }}
+                />
               </ScrollView>
             </View>
           </KeyboardAvoidingView>

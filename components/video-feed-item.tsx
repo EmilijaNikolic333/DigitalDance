@@ -41,6 +41,11 @@ interface VideoFeedItemProps {
   railRef?: RefObject<ViewInstance | null>;
 }
 
+/** Moves the video to a point in seconds (the song follows through useSongSync). */
+function seekPlayer(player: VideoPlayer, seconds: number) {
+  player.currentTime = seconds;
+}
+
 /** Players are imperative native objects; their props are set from effects through this helper. */
 function setPlayerMuted(player: VideoPlayer, muted: boolean) {
   player.muted = muted;
@@ -261,6 +266,14 @@ export function VideoFeedItem({
 
   const progress = player.duration > 0 ? currentTime / player.duration : 0;
 
+  // Tapping (or clicking) anywhere on the purple line continues the video from that point.
+  const [trackWidth, setTrackWidth] = useState(0);
+  const seekTo = (x: number) => {
+    if (trackWidth <= 0 || !(player.duration > 0)) return;
+    const fraction = Math.min(1, Math.max(0, x / trackWidth));
+    seekPlayer(player, fraction * player.duration);
+  };
+
   return (
     <View style={[styles.container, { height }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={handleVideoPress}>
@@ -369,9 +382,21 @@ export function VideoFeedItem({
         <Pressable onPress={toggleMute} hitSlop={8}>
           <Ionicons name={muted ? "volume-mute" : "volume-high"} size={18} color="#fff" />
         </Pressable>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.min(progress * 100, 100)}%` }]} />
-        </View>
+        <Pressable
+          style={styles.progressHitArea}
+          onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+          onPress={(e) => seekTo(e.nativeEvent.locationX)}
+          accessibilityRole="adjustable"
+          accessibilityLabel="Video position"
+        >
+          <View style={styles.progressTrack} pointerEvents="none">
+            <View style={[styles.progressFill, { width: `${Math.min(progress * 100, 100)}%` }]} />
+          </View>
+          <View
+            style={[styles.progressThumb, { left: `${Math.min(progress * 100, 100)}%` }]}
+            pointerEvents="none"
+          />
+        </Pressable>
         <Text style={styles.timeText}>
           {formatTime(currentTime)} / {formatTime(player.duration)}
         </Text>
@@ -453,9 +478,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
+  /** Taller than the line itself, so it is easy to hit with a finger. */
+  progressHitArea: { flex: 1, paddingVertical: 10, justifyContent: "center" },
+  progressThumb: {
+    position: "absolute",
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginLeft: -5,
+    backgroundColor: "#C06BE4",
+  },
   progressTrack: {
-    flex: 1,
-    height: 3,
+    height: 4,
     borderRadius: 2,
     backgroundColor: "rgba(255,255,255,0.3)",
     overflow: "hidden",

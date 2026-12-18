@@ -8,7 +8,6 @@
  * that can only record WebM is told to upload a video instead.
  */
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -22,6 +21,7 @@ import {
   View,
 } from "react-native";
 
+import { SongResultList } from "@/components/song-result-list";
 import { useSongSearch } from "@/hooks/use-song-search";
 import type { Song } from "@/services/music";
 
@@ -415,27 +415,15 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
                 />
                 {searching ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} /> : null}
                 <ScrollView style={styles.songResultsScroll} keyboardShouldPersistTaps="handled">
-                  {songResults.map((song) => (
-                    <Pressable
-                      key={song.id}
-                      style={styles.songResultRow}
-                      onPress={() => {
-                        setSelectedSong(song);
-                        resetSongSearch();
-                        setShowSongPicker(false);
-                      }}
-                    >
-                      <Image source={{ uri: song.artworkUrl }} style={styles.songArtwork} />
-                      <View style={styles.songResultInfo}>
-                        <Text style={styles.songResultTitle} numberOfLines={1}>
-                          {song.title}
-                        </Text>
-                        <Text style={styles.songResultArtist} numberOfLines={1}>
-                          {song.artist}
-                        </Text>
-                      </View>
-                    </Pressable>
-                  ))}
+                  <SongResultList
+                    songs={songResults}
+                    variant="dark"
+                    onSelect={(song) => {
+                      setSelectedSong(song);
+                      resetSongSearch();
+                      setShowSongPicker(false);
+                    }}
+                  />
                 </ScrollView>
               </View>
             </View>
