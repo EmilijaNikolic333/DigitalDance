@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type ViewInstance } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
 import { DesktopColumn } from "@/components/desktop-column";
@@ -11,6 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { EventRatingCard } from "@/components/event-rating-card";
 import { FollowListSheet } from "@/components/follow-list-sheet";
 import { MyApplicationCard } from "@/components/my-application-card";
+import { PageTour } from "@/components/page-tour";
 import { ProfileEventCard } from "@/components/profile-event-card";
 import { ProfileVideoCard } from "@/components/profile-video-card";
 import { RateSheet } from "@/components/rate-sheet";
@@ -18,6 +19,7 @@ import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { restartTours } from "@/hooks/use-tours";
 import type { EventRating, Profile } from "@/lib/database.types";
 import { getPalette, type Palette } from "@/lib/theme";
 import { createChannel, supabase } from "@/lib/supabase";
@@ -92,6 +94,13 @@ export default function ProfileScreen() {
   const previousRoleRef = useRef<string | null>(null);
   const hasLoadedRef = useRef(false);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const topRef = useRef<ViewInstance>(null);
+  const editRef = useRef<ViewInstance>(null);
+  const bellRef = useRef<ViewInstance>(null);
+  const tabsRef = useRef<ViewInstance>(null);
+  const addEventRef = useRef<ViewInstance>(null);
+  const addVideoRef = useRef<ViewInstance>(null);
+  const optionsRef = useRef<ViewInstance>(null);
   const [tabsSectionY, setTabsSectionY] = useState(0);
   const { isVideoReposted, isEventReposted } = useRepostContext();
   const { isVideoSaved, isEventSaved } = useSavedContext();
@@ -351,16 +360,23 @@ export default function ProfileScreen() {
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
       <ScrollView ref={scrollViewRef} contentContainerStyle={desktop ? styles.desktopContainer : styles.container}>
+        <View ref={topRef} style={styles.top} collapsable={false} />
         <DesktopColumn desktop={desktop} style={styles.desktopSidebar}>
         {profileError && profile ? (
           <Text style={styles.inlineError}>Couldn&apos;t refresh your profile. Check your connection.</Text>
         ) : null}
 
-        <Pressable style={[styles.optionsButton, desktop && styles.desktopOptionsButton]} onPress={() => setShowOptions(true)} hitSlop={12}>
+        <Pressable
+          ref={optionsRef}
+          style={[styles.optionsButton, desktop && styles.desktopOptionsButton]}
+          onPress={() => setShowOptions(true)}
+          hitSlop={12}
+        >
           <Ionicons name="ellipsis-horizontal" size={22} color={palette.text} />
         </Pressable>
 
         <Pressable
+          ref={bellRef}
           style={[styles.notificationsButton, desktop && styles.desktopBellButton]}
           onPress={() => router.push("/(tabs)/profile/notifications")}
           hitSlop={12}
@@ -383,7 +399,7 @@ export default function ProfileScreen() {
               contentFit="contain"
             />
 
-            <Pressable style={styles.editButtonSmall} onPress={() => router.push("/(tabs)/profile/edit")}>
+            <Pressable ref={editRef} style={styles.editButtonSmall} onPress={() => router.push("/(tabs)/profile/edit")}>
               <Text style={styles.editButtonSmallText}>Edit profile</Text>
             </Pressable>
 
@@ -441,7 +457,7 @@ export default function ProfileScreen() {
           <View style={styles.tabsSection} onLayout={(e) => setTabsSectionY(e.nativeEvent.layout.y)}>
             {desktop ? null : <View style={styles.sectionDivider} />}
 
-            <View style={[styles.tagRow, desktop && styles.desktopTagRow]}>
+            <View ref={tabsRef} style={[styles.tagRow, desktop && styles.desktopTagRow]} collapsable={false}>
               {profileTabs.map((tab) => (
                 <Pressable
                   key={tab.key}
@@ -458,6 +474,7 @@ export default function ProfileScreen() {
             {activeTab === "events" && isOrganizer ? (
               <View style={styles.tabContent}>
                 <Pressable
+                  ref={addEventRef}
                   style={styles.addVideoButton}
                   onPress={() => router.push("/(tabs)/profile/new-event")}
                 >
@@ -555,6 +572,7 @@ export default function ProfileScreen() {
             {activeTab === "videos" && isDancer ? (
               <View style={styles.tabContent}>
                 <Pressable
+                  ref={addVideoRef}
                   style={styles.addVideoButton}
                   onPress={() => router.push("/(tabs)/profile/new-video")}
                 >
@@ -914,6 +932,12 @@ export default function ProfileScreen() {
             onPress: toggleDarkMode,
           },
           {
+            key: "tips",
+            label: "Show tips again",
+            icon: "help-circle-outline",
+            onPress: restartTours,
+          },
+          {
             key: "blocked",
             label: "Blocked users",
             icon: "ban-outline",
@@ -929,6 +953,41 @@ export default function ProfileScreen() {
                 },
               ]
             : []),
+        ]}
+      />
+      <PageTour
+        id="profile"
+        ready={!loading && !!profile && !showOptions && !tabParam}
+        scroll={{ view: scrollViewRef, top: topRef }}
+        steps={[
+          {
+            target: editRef,
+            title: "Introduce yourself",
+            text: "Add a picture and a few words about you, so others know who you are.",
+          },
+          { target: bellRef, title: "Notifications", text: "See what is new with your profile, videos and events." },
+          {
+            target: tabsRef,
+            title: "Everything of yours",
+            text: isDancer
+              ? "What you posted, signed up for, saved and reposted."
+              : "The events you organize, and what you saved and reposted.",
+          },
+          {
+            target: addVideoRef,
+            title: "Post a video",
+            text: "Show your dance! Your videos appear here and in Spotlight.",
+          },
+          {
+            target: addEventRef,
+            title: "Post an event",
+            text: "Looking for dancers? Post an audition or another event here, so dancers can sign up.",
+          },
+          {
+            target: optionsRef,
+            title: "More options",
+            text: "Dark mode, blocked users, and these tips again whenever you need them.",
+          },
         ]}
       />
     </LinearGradient>
@@ -961,6 +1020,7 @@ function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
     centered: { flex: 1, justifyContent: "center", alignItems: "center" },
+    top: { position: "absolute", top: 0, left: 0, width: 1, height: 1 },
     container: { flexGrow: 1, alignItems: "center", padding: 24, paddingTop: 70, paddingBottom: 40 },
     optionsButton: {
       position: "absolute",

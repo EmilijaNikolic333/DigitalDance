@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
 
 import { Avatar } from "@/components/avatar";
+import { PageTour } from "@/components/page-tour";
 import { useTheme } from "@/contexts/theme-context";
 import type { ExperienceLevel } from "@/lib/database.types";
 import { DANCE_STYLES, EXPERIENCE_LEVELS } from "@/lib/profile-options";
@@ -31,6 +32,8 @@ export default function SearchScreen() {
   const [danceStyle, setDanceStyle] = useState<string | null>(null);
   const [city, setCity] = useState("");
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | null>(null);
+  const searchRef = useRef<ViewInstance>(null);
+  const filtersRef = useRef<ViewInstance>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
@@ -91,10 +94,22 @@ export default function SearchScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
+      <PageTour
+        id="search"
+        ready
+        steps={[
+          { target: searchRef, title: "Find anyone", text: "Search for dancers, organizers and auditions." },
+          {
+            target: filtersRef,
+            title: "Filters",
+            text: "Narrow the results down by dance style, city and experience.",
+          },
+        ]}
+      />
       <View style={[styles.header, WEB_PAGE_CONTENT]}>
         <Text style={styles.title}>Search</Text>
         <View style={styles.searchRow}>
-          <View style={styles.searchBar}>
+          <View ref={searchRef} style={styles.searchBar} collapsable={false}>
             <Ionicons name="search" size={18} color={palette.textMuted} />
             <TextInput
               style={styles.searchInput}
@@ -115,6 +130,7 @@ export default function SearchScreen() {
             ) : null}
           </View>
           <Pressable
+            ref={filtersRef}
             style={[styles.filterToggle, activeFilterCount > 0 && styles.filterToggleActive]}
             onPress={() => setShowFilters((prev) => !prev)}
             hitSlop={8}

@@ -9,9 +9,11 @@ import {
   Text,
   View,
   type ListViewToken,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PageTour } from "@/components/page-tour";
 import { VideoFeedItem } from "@/components/video-feed-item";
 import { useTheme } from "@/contexts/theme-context";
 import {
@@ -93,6 +95,8 @@ export default function FeedScreen() {
     }
   }, []);
 
+  const railRef = useRef<ViewInstance>(null);
+  const rhythmRef = useRef<ViewInstance>(null);
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { darkMode } = useTheme();
@@ -107,7 +111,7 @@ export default function FeedScreen() {
       <Pressable style={styles.labelLeft} onPress={() => selectTab("spotlight")} hitSlop={8}>
         <Text style={[styles.tabText, activeTab === "spotlight" && styles.tabTextActive]}>Spotlight</Text>
       </Pressable>
-      <Pressable style={styles.labelRight} onPress={() => selectTab("recommended")} hitSlop={8}>
+      <Pressable ref={rhythmRef} style={styles.labelRight} onPress={() => selectTab("recommended")} hitSlop={8}>
         <Text style={[styles.tabText, activeTab === "recommended" && styles.tabTextActive]}>Your Rhythm</Text>
       </Pressable>
     </View>
@@ -179,6 +183,7 @@ export default function FeedScreen() {
               video={item}
               height={containerHeight}
               active={isFocused && item.id === activeId}
+              railRef={item.id === activeId ? railRef : undefined}
             />
           )}
           pagingEnabled
@@ -191,6 +196,22 @@ export default function FeedScreen() {
         />
       ) : null}
       {header}
+      <PageTour
+        id="spotlight"
+        ready={activeId !== null}
+        steps={[
+          {
+            title: "This is Spotlight",
+            text: "Swipe up for the next video. Tap a video to pause it, or double tap to like it.",
+          },
+          {
+            target: railRef,
+            title: "Join in",
+            text: "Like, comment, save, repost or send the video to a friend. Tap + on the picture to follow the dancer.",
+          },
+          { target: rhythmRef, title: "Your Rhythm", text: "Videos picked for you, based on what you like and save." },
+        ]}
+      />
     </View>
   );
 }

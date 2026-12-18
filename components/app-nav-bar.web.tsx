@@ -10,6 +10,7 @@ import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { confirmLogout } from "@/lib/confirm-logout";
 import type { Palette } from "@/lib/theme";
+import { setNavigationTarget } from "@/lib/tour-navigation";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -49,6 +50,7 @@ export function AppNavBar() {
           <ThemeToggle />
         </View>
         <NavMenu
+          buttonRef={setNavigationTarget}
           items={[
             ...LINKS.map((link) => ({
               label: link.label,
@@ -68,7 +70,7 @@ export function AppNavBar() {
       <View style={styles.inner}>
         {logo}
 
-        <View style={styles.links}>
+        <View ref={setNavigationTarget} style={styles.links}>
           {LINKS.map((link) => {
             const active = link.match(pathname);
             return (

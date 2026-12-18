@@ -1,9 +1,10 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, View, type ViewInstance } from "react-native";
 
 import { Avatar } from "@/components/avatar";
+import { PageTour } from "@/components/page-tour";
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
 import { type ConversationSummary, getConversations } from "@/services/messages";
@@ -23,6 +24,7 @@ export default function InboxScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hasLoadedRef = useRef(false);
+  const titleRef = useRef<ViewInstance>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
@@ -45,8 +47,21 @@ export default function InboxScreen() {
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
       <View style={[styles.header, WEB_PAGE_CONTENT]}>
-        <Text style={styles.title}>Inbox</Text>
+        <View ref={titleRef} style={styles.titleWrap} collapsable={false}>
+          <Text style={styles.title}>Inbox</Text>
+        </View>
       </View>
+      <PageTour
+        id="inbox"
+        ready={!loading}
+        steps={[
+          {
+            target: titleRef,
+            title: "Your messages",
+            text: "All your conversations are here. To start one, open someone's profile and tap Message.",
+          },
+        ]}
+      />
 
       {loading ? (
         <ActivityIndicator size="large" color={palette.text} style={styles.centered} />
@@ -94,6 +109,7 @@ function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
     header: { paddingHorizontal: 24, paddingTop: Platform.OS === "web" ? 24 : 60, paddingBottom: 16 },
+    titleWrap: { alignSelf: "flex-start" },
     title: { fontSize: 24, fontWeight: "700", color: p.text },
     centered: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
     emptyText: { fontSize: 14, color: p.text, textAlign: "center" },

@@ -7,16 +7,19 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from "react-native";
 
 import { EventsCalendar } from "@/components/events-calendar";
 import { ExploreMap, type ExploreMapEvent } from "@/components/explore-map";
 import { FiltersButton } from "@/components/filters-button";
+import { PageTour } from "@/components/page-tour";
 import { useTheme } from "@/contexts/theme-context";
 import { EVENT_TYPE_LABEL } from "@/lib/event-types";
 import { DANCE_STYLES } from "@/lib/profile-options";
@@ -98,6 +101,13 @@ export default function EventsWebScreen() {
   const [recommendedLoading, setRecommendedLoading] = useState(false);
   const [recommendedError, setRecommendedError] = useState<string | null>(null);
 
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const topRef = useRef<ViewInstance>(null);
+  const tabsRef = useRef<ViewInstance>(null);
+  const filtersRef = useRef<ViewInstance>(null);
+  const calendarRef = useRef<ViewInstance>(null);
+  const mapRef = useRef<ViewInstance>(null);
+
   const load = useCallback(() => {
     if (!hasLoadedRef.current) setLoading(true);
     Promise.all([getActiveEvents(), getMyAppliedEventIds()]).then(([{ data, error: loadError }, appliedIds]) => {
@@ -157,7 +167,7 @@ export default function EventsWebScreen() {
   const filters = (
     <View style={styles.filters}>
       <View style={styles.topRow}>
-        <View style={styles.tabs}>
+        <View ref={tabsRef} style={styles.tabs}>
           <Pressable style={[styles.tab, tab === "all" && styles.tabActive]} onPress={() => selectTab("all")}>
             <Text style={[styles.tabText, tab === "all" && styles.tabTextActive]}>The Stage</Text>
           </Pressable>
@@ -166,7 +176,7 @@ export default function EventsWebScreen() {
           </Pressable>
         </View>
 
-        <View style={wide ? null : styles.searchRow}>
+        <View ref={filtersRef} style={wide ? null : styles.searchRow}>
           <View style={[styles.cityRow, !wide && styles.cityRowNarrow]}>
             <Ionicons name="location-outline" size={18} color={palette.text} />
             <TextInput
@@ -301,12 +311,21 @@ export default function EventsWebScreen() {
     </View>
   );
 
-  const map = <ExploreMap events={mapEvents} height={wide ? 360 : 300} onSelect={openEvent} />;
-  const calendar = <EventsCalendar events={shown} onSelect={openEvent} />;
+  const map = (
+    <View ref={mapRef}>
+      <ExploreMap events={mapEvents} height={wide ? 360 : 300} onSelect={openEvent} />
+    </View>
+  );
+  const calendar = (
+    <View ref={calendarRef}>
+      <EventsCalendar events={shown} onSelect={openEvent} />
+    </View>
+  );
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll}>
+        <View ref={topRef} style={styles.top} />
         <View style={styles.page}>
           <Text style={styles.title}>Events</Text>
           <Text style={styles.subtitle}>Auditions, workshops and dance events. Open one to apply.</Text>
@@ -330,6 +349,29 @@ export default function EventsWebScreen() {
           )}
         </View>
       </ScrollView>
+      <PageTour
+        id="events"
+        ready={!loading}
+        scroll={{ view: scrollRef, top: topRef }}
+        steps={[
+          {
+            target: tabsRef,
+            title: "Two lists",
+            text: "The Stage shows all upcoming events, Your Rhythm the ones picked for you.",
+          },
+          {
+            target: filtersRef,
+            title: "Find the right one",
+            text: "Search by city, or use the filters for dance style and date.",
+          },
+          {
+            target: calendarRef,
+            title: "Event calendar",
+            text: "Days with events are marked. Tap one to see what is on that day.",
+          },
+          { target: mapRef, title: "Events on the map", text: "Every pin is an event. Tap it to see the details." },
+        ]}
+      />
     </LinearGradient>
   );
 }
@@ -337,6 +379,7 @@ export default function EventsWebScreen() {
 function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
+    top: { position: "absolute", top: 0, left: 0, width: 1, height: 1 },
     scroll: { paddingBottom: 60 },
     page: { width: "100%", maxWidth: 1200, alignSelf: "center", paddingHorizontal: 20 },
     title: { fontSize: 32, fontWeight: "800", color: p.text, marginTop: 20 },

@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -9,16 +9,19 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type ViewInstance,
 } from "react-native";
 
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
 import { CharCounter } from "@/components/char-counter";
 import { ExploreMap } from "@/components/explore-map";
+import { PageTour } from "@/components/page-tour";
 import { ShareToSheet } from "@/components/share-to-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useRepostContext } from "@/contexts/repost-context";
@@ -78,6 +81,10 @@ export default function EventDetailScreen() {
   const { isEventSaved, setEventSaved } = useSavedContext();
   const { isEventReposted, setEventReposted } = useRepostContext();
   const { isFollowingUser, setFollowingUser } = useFollowContext();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const topRef = useRef<ViewInstance>(null);
+  const actionsRef = useRef<ViewInstance>(null);
+  const signUpRef = useRef<ViewInstance>(null);
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Website, wide window: details on the left, date, map and sign-up on the right.
@@ -316,7 +323,7 @@ export default function EventDetailScreen() {
             )}
           </>
         ) : eventEnded ? null : (
-          <Pressable style={styles.signUpButton} onPress={() => setShowApplyModal(true)}>
+          <Pressable ref={signUpRef} style={styles.signUpButton} onPress={() => setShowApplyModal(true)}>
             <Text style={styles.signUpButtonText}>Sign up for the event</Text>
           </Pressable>
         )
@@ -326,7 +333,11 @@ export default function EventDetailScreen() {
 
   return (
     <View style={styles.background}>
-      <ScrollView contentContainerStyle={[styles.container, desktop ? styles.desktopPage : WEB_PAGE_CONTENT]}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={[styles.container, desktop ? styles.desktopPage : WEB_PAGE_CONTENT]}
+      >
+        <View ref={topRef} style={styles.top} collapsable={false} />
         <View style={[styles.cover, desktop && styles.desktopCover]}>
           {event.cover_image_url ? (
             <Image source={{ uri: event.cover_image_url }} style={styles.coverImage} contentFit="cover" />
@@ -336,7 +347,7 @@ export default function EventDetailScreen() {
           <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
             <Ionicons name="close" size={22} color={palette.text} />
           </Pressable>
-          <View style={styles.actionRow}>
+          <View ref={actionsRef} style={styles.actionRow} collapsable={false}>
             {!isOwnEvent ? (
               <>
                 <Pressable onPress={handleToggleSave} style={styles.coverActionButton} hitSlop={12}>
@@ -434,6 +445,25 @@ export default function EventDetailScreen() {
         </View>
       </Modal>
 
+      <PageTour
+        id="event"
+        ready={!showShare && !showApplyModal}
+        hasNavigation={Platform.OS === "web"}
+        scroll={{ view: scrollRef, top: topRef }}
+        steps={[
+          {
+            target: actionsRef,
+            title: isOwnEvent ? "Spread the word" : "Keep it for later",
+            text: isOwnEvent ? "Send your event to a friend." : "Save the event, repost it or send it to a friend.",
+          },
+          {
+            target: signUpRef,
+            title: "Sign up here",
+            text: "You can add a message for the organizer. The answer will be in your Profile, under Applications.",
+          },
+        ]}
+      />
+
       <ShareToSheet eventId={id} visible={showShare} onClose={() => setShowShare(false)} />
     </View>
   );
@@ -445,6 +475,7 @@ function createStyles(p: Palette) {
     centered: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: p.gradient[0] },
     notFoundText: { fontSize: 15, color: p.text },
     container: { paddingBottom: 40 },
+    top: { position: "absolute", top: 0, left: 0, width: 1, height: 1 },
     cover: {
       width: "100%",
       height: 240,

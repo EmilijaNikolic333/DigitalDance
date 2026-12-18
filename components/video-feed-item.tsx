@@ -3,8 +3,8 @@ import { useEvent } from "expo";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useVideoPlayer, type VideoPlayer, VideoView } from "expo-video";
-import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { Animated, Pressable, StyleSheet, Text, View, type ViewInstance } from "react-native";
 
 import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
@@ -36,6 +36,8 @@ interface VideoFeedItemProps {
    * commenting, sharing or opening a profile. Watching and reading comments still work.
    */
   onNeedsAccount?: () => void;
+  /** The column of buttons, for the first-visit tips. */
+  railRef?: RefObject<ViewInstance | null>;
 }
 
 /** Players are imperative native objects; their props are set from effects through this helper. */
@@ -57,6 +59,7 @@ export function VideoFeedItem({
   initialShowComments,
   contentFit = "cover",
   onNeedsAccount,
+  railRef,
 }: VideoFeedItemProps) {
   const [muted, setMuted] = useState(false);
   const [displayedViews, setDisplayedViews] = useState(video.views_count);
@@ -279,7 +282,7 @@ export function VideoFeedItem({
         pointerEvents="none"
       />
 
-      <View style={styles.rightRail}>
+      <View ref={railRef} style={styles.rightRail} collapsable={false}>
         <View style={styles.avatarWrap}>
           <Pressable
             onPress={() => video.author && openProfile(video.author.id)}

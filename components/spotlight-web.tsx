@@ -2,9 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from "react-native";
 
 import { JoinPrompt } from "@/components/join-prompt";
+import { PageTour } from "@/components/page-tour";
 import { SiteHeader } from "@/components/site-header";
 import { VideoFeedItem } from "@/components/video-feed-item";
 import { useTheme } from "@/contexts/theme-context";
@@ -43,6 +44,9 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
   const styles = useMemo(() => createStyles(palette), [palette]);
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const isFocused = useIsFocused();
+  const railRef = useRef<ViewInstance>(null);
+  const rhythmRef = useRef<ViewInstance>(null);
+  const arrowsRef = useRef<ViewInstance>(null);
 
   const [activeTab, setActiveTab] = useState<FeedTab>("spotlight");
   const [index, setIndex] = useState(0);
@@ -246,11 +250,12 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
             active={isFocused}
             contentFit="contain"
             onNeedsAccount={visitor ? askToJoin : undefined}
+            railRef={railRef}
           />
         </View>
 
         {showButtons ? (
-          <View style={styles.side}>
+          <View ref={arrowsRef} style={styles.side}>
             <Pressable
               style={[styles.navButton, current === 0 && styles.navButtonDisabled]}
               onPress={goPrev}
@@ -284,11 +289,35 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
         <Pressable style={[styles.tab, activeTab === "spotlight" && styles.tabActive]} onPress={() => selectTab("spotlight")}>
           <Text style={[styles.tabText, activeTab === "spotlight" && styles.tabTextActive]}>Spotlight</Text>
         </Pressable>
-        <Pressable style={[styles.tab, activeTab === "recommended" && styles.tabActive]} onPress={() => selectTab("recommended")}>
+        <Pressable ref={rhythmRef} style={[styles.tab, activeTab === "recommended" && styles.tabActive]} onPress={() => selectTab("recommended")}>
           <Text style={[styles.tabText, activeTab === "recommended" && styles.tabTextActive]}>Your Rhythm</Text>
         </Pressable>
       </View>
       {body}
+      {visitor ? null : (
+        <PageTour
+          id="spotlight"
+          ready={!loading}
+          steps={[
+            showButtons
+              ? {
+                  target: arrowsRef,
+                  title: "This is Spotlight",
+                  text: "Go to the next or previous video with these buttons, the ↑ ↓ keys or by scrolling.",
+                }
+              : {
+                  title: "This is Spotlight",
+                  text: "Swipe up for the next video. Tap a video to pause it, or double tap to like it.",
+                },
+            {
+              target: railRef,
+              title: "Join in",
+              text: "Like, comment, save, repost or send the video to a friend. Tap + on the picture to follow the dancer.",
+            },
+            { target: rhythmRef, title: "Your Rhythm", text: "Videos picked for you, based on what you like and save." },
+          ]}
+        />
+      )}
       {visitor ? <JoinPrompt visible={showJoin} onClose={() => setShowJoin(false)} returnTo={returnTo} /> : null}
     </LinearGradient>
   );

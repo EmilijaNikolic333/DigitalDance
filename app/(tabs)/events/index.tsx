@@ -3,11 +3,12 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View, type ViewInstance } from "react-native";
 import MapView, { Marker, type Region } from "react-native-maps";
 
 import { EventCard } from "@/components/event-card";
 import { EventsCalendar } from "@/components/events-calendar";
+import { PageTour } from "@/components/page-tour";
 import { useTheme } from "@/contexts/theme-context";
 import { isExpoGo } from "@/lib/is-expo-go";
 import { DARK_MAP_STYLE } from "@/lib/map-style";
@@ -33,6 +34,11 @@ export default function EventsListScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hasLoadedRef = useRef(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const topRef = useRef<ViewInstance>(null);
+  const mapRef = useRef<ViewInstance>(null);
+  const calendarRef = useRef<ViewInstance>(null);
+  const tabsRef = useRef<ViewInstance>(null);
   const { darkMode, palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
 
@@ -111,7 +117,8 @@ export default function EventsListScreen() {
 
   return (
     <LinearGradient colors={palette.gradient} style={styles.background}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+        <View ref={topRef} style={styles.top} collapsable={false} />
         <Image
           source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
           style={styles.logo}
@@ -119,7 +126,7 @@ export default function EventsListScreen() {
         />
         <Text style={styles.subtitle}>Find and apply to upcoming auditions and dance workshops!</Text>
 
-        <View style={styles.mapCard}>
+        <View ref={mapRef} style={styles.mapCard} collapsable={false}>
           {isExpoGo ? (
             <MapView
               style={styles.map}
@@ -153,11 +160,11 @@ export default function EventsListScreen() {
           )}
         </View>
 
-        <View style={styles.calendar}>
+        <View ref={calendarRef} style={styles.calendar} collapsable={false}>
           <EventsCalendar events={events} onSelect={goToEvent} />
         </View>
 
-        <View style={styles.tabRow}>
+        <View ref={tabsRef} style={styles.tabRow} collapsable={false}>
           <Pressable style={[styles.tab, eventsTab === "all" && styles.tabActive]} onPress={() => selectEventsTab("all")}>
             <Text style={[styles.tabText, eventsTab === "all" && styles.tabTextActive]}>The Stage</Text>
           </Pressable>
@@ -226,6 +233,24 @@ export default function EventsListScreen() {
           ))
         )}
       </ScrollView>
+      <PageTour
+        id="events"
+        ready={!loading}
+        scroll={{ view: scrollRef, top: topRef }}
+        steps={[
+          { target: mapRef, title: "Events on the map", text: "Every pin is an event. Tap it to see the details." },
+          {
+            target: calendarRef,
+            title: "Event calendar",
+            text: "Days with events are marked. Tap one to see what is on that day.",
+          },
+          {
+            target: tabsRef,
+            title: "Two lists",
+            text: "The Stage shows all upcoming events, Your Rhythm the ones picked for you.",
+          },
+        ]}
+      />
     </LinearGradient>
   );
 }
@@ -233,6 +258,7 @@ export default function EventsListScreen() {
 function createStyles(p: Palette) {
   return StyleSheet.create({
     background: { flex: 1 },
+    top: { position: "absolute", top: 0, left: 0, width: 1, height: 1 },
     container: { alignItems: "center", padding: 20, paddingTop: 60, paddingBottom: 40 },
     logo: { width: "100%", height: 60, marginBottom: 8 },
     subtitle: { fontSize: 13, color: p.textMuted, textAlign: "center", marginBottom: 16, paddingHorizontal: 16 },

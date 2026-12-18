@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname } from "expo-router";
-import { type ComponentProps, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { type ComponentProps, type Ref, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View, type ViewStyle, type ViewInstance } from "react-native";
 
 import { useTheme } from "@/contexts/theme-context";
 import type { Palette } from "@/lib/theme";
@@ -17,7 +17,7 @@ export interface NavMenuItem {
  * Website top bars in a narrow window (phones): a menu button that drops the links down below
  * the bar. Place it directly inside the bar's outer view, which the list is positioned against.
  */
-export function NavMenu({ items }: { items: NavMenuItem[] }) {
+export function NavMenu({ items, buttonRef }: { items: NavMenuItem[]; buttonRef?: Ref<ViewInstance> }) {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const pathname = usePathname();
@@ -30,6 +30,7 @@ export function NavMenu({ items }: { items: NavMenuItem[] }) {
     <>
       {open ? <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close menu" /> : null}
       <Pressable
+        ref={buttonRef}
         style={styles.button}
         onPress={() => setOpenOn(open ? null : pathname)}
         accessibilityRole="button"
