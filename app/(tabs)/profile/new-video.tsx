@@ -227,7 +227,10 @@ export default function NewVideoScreen() {
       return;
     }
 
-    router.back();
+    // Website: "back" can lead anywhere in the browser history (often Spotlight), so go straight
+    // to the profile's Videos tab, where the new video is first. The phone app goes back to it.
+    if (Platform.OS === "web") router.replace({ pathname: "/(tabs)/profile", params: { tab: "videos" } });
+    else router.back();
   };
 
   if (!videoUri) {
@@ -435,6 +438,9 @@ function createStyles(p: Palette) {
       paddingHorizontal: 24,
       borderRadius: 24,
       width: "100%",
+      // Website: a button-sized width instead of stretching across the page.
+      maxWidth: Platform.OS === "web" ? 360 : undefined,
+      alignSelf: "center",
       justifyContent: "center",
       marginBottom: 14,
     },

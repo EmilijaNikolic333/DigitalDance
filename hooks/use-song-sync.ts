@@ -16,23 +16,22 @@ function playSongFrom(songPlayer: VideoPlayer, videoTime: number) {
  * stops and starts over when the video does, so only the part that was recorded is heard.
  *
  * The end of a looping video is detected in two ways: iOS/Android send "playToEnd", but in the
- * browser a looping <video> never reports its end, so there a jump back in time is used.
+ * browser a looping <video> never reports its end, so there the time updates catch it.
  * The video player needs a `timeUpdateEventInterval` for that.
  */
 export function useSongSync(player: VideoPlayer, songPlayer: VideoPlayer, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    let lastTime = 0;
-
     const subscriptions = [
       player.addListener("playToEnd", () => playSongFrom(songPlayer, 0)),
+      // While the video plays, the song is kept at the same point: this restarts it when the
+      // video loops, and pulls it back when it ran ahead while the video stopped to load.
       player.addListener("timeUpdate", ({ currentTime }) => {
-        const restarted = currentTime < lastTime - 0.5;
-        lastTime = currentTime;
-        if (restarted && player.playing) playSongFrom(songPlayer, currentTime);
+        if (player.playing) playSongFrom(songPlayer, currentTime);
       }),
       player.addListener("playingChange", ({ isPlaying }) => {
-        if (isPlaying) songPlayer.play();
+        // Start the song at the video's point, not wherever it last stopped.
+        if (isPlaying) playSongFrom(songPlayer, player.currentTime);
         else songPlayer.pause();
       }),
     ];

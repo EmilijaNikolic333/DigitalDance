@@ -150,9 +150,21 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
   };
 
-  const beginRecording = () => {
+  const beginRecording = async () => {
     const source = previewRef.current;
     if (!stream || !source || !mimeType) return;
+    const song = selectedSong;
+
+    // The song is started first and the recording only once it is really playing: a song that
+    // takes a moment to start would otherwise be ahead of the dancing when the video plays.
+    if (song && songRef.current) {
+      songRef.current.currentTime = 0;
+      try {
+        await songRef.current.play();
+      } catch {
+        // The browser refused to play it; record anyway.
+      }
+    }
 
     // Each frame: the middle of the camera picture, cut to 9:16, drawn on the canvas.
     const canvas = document.createElement("canvas");
@@ -179,7 +191,6 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     const chunks: Blob[] = [];
     const recorder = new MediaRecorder(output, { mimeType, videoBitsPerSecond: 2_500_000 });
     recorderRef.current = recorder;
-    const song = selectedSong;
 
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunks.push(e.data);
@@ -202,10 +213,6 @@ export function CameraRecorder({ visible, onClose, onRecorded }: CameraRecorderP
     recorder.start(1000);
     setRecording(true);
     setElapsed(0);
-    if (song && songRef.current) {
-      songRef.current.currentTime = 0;
-      songRef.current.play().catch(() => undefined);
-    }
     elapsedTimerRef.current = setInterval(() => setElapsed((s) => s + 1), 1000);
     stopTimerRef.current = setTimeout(stopRecording, MAX_DURATION_SECONDS * 1000);
   };
