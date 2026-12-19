@@ -24,7 +24,8 @@ function element(): HTMLAudioElement {
     audio.loop = true;
     audio.preload = "auto";
     audio.setAttribute("playsinline", "");
-    for (const type of ["pointerdown", "touchend", "keydown"]) {
+    // Not pointerdown: iPhone Safari allows sound only from the end of a tap.
+    for (const type of ["touchend", "click", "keydown"]) {
       document.addEventListener(type, onGesture, { capture: true, passive: true });
     }
   }

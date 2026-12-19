@@ -18,6 +18,7 @@ import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useSongSync } from "@/hooks/use-song-sync";
 import { useSongTrack } from "@/hooks/use-song-track";
+import { hasUserGesture, onFirstGesture } from "@/lib/first-gesture";
 import { toggleFollow } from "@/services/follows";
 import { toggleLike } from "@/services/likes";
 import { toggleRepostVideo } from "@/services/reposted-videos";
@@ -157,6 +158,7 @@ export function VideoFeedItem({
   }, [active, player, songPlayer, hasSong, video.id]);
 
   const togglePlayback = () => {
+    if (justTurnedSoundOn()) return;
     pausedByTapRef.current = player.playing;
     if (player.playing) {
       player.pause();
@@ -181,13 +183,48 @@ export function VideoFeedItem({
     }
   }, [status, active, player, songPlayer, hasSong, video.video_url]);
 
+  // Website on a phone: a browser refuses to start a video with sound before the page was
+  // touched (laptops usually allow it). A video without a chosen song then plays without sound
+  // for now, and its sound comes on with the first touch anywhere, as on TikTok or Instagram.
+  const autoMutedRef = useRef(false);
+  /** When the first touch turned the sound on: that same tap shouldn't also pause or mute. */
+  const soundOnAtRef = useRef(0);
+  const justTurnedSoundOn = () => Date.now() - soundOnAtRef.current < 800;
+  useEffect(() => {
+    if (Platform.OS !== "web" || hasSong || !active || status !== "readyToPlay") return;
+    const timer = setTimeout(() => {
+      if (player.playing || pausedByTapRef.current || hasUserGesture()) return;
+      autoMutedRef.current = true;
+      setPlayerMuted(player, true);
+      setMuted(true);
+      player.play();
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [active, status, hasSong, player]);
+  useEffect(() => {
+    if (Platform.OS !== "web" || hasSong) return;
+    return onFirstGesture(() => {
+      if (!autoMutedRef.current) return;
+      autoMutedRef.current = false;
+      soundOnAtRef.current = Date.now();
+      // Here, inside the touch: the one moment Safari lets the sound come on.
+      setPlayerMuted(player, false);
+      if (!player.playing && !pausedByTapRef.current) player.play();
+      setMuted(false);
+    });
+  }, [player, hasSong]);
+
   // `muted` is the source of truth; it's pushed to whichever player carries the sound
   // (the song, or the video's own audio when there's no song).
   useEffect(() => {
     setPlayerMuted(hasSong ? songPlayer : player, muted);
   }, [muted, hasSong, player, songPlayer]);
 
-  const toggleMute = () => setMuted((m) => !m);
+  const toggleMute = () => {
+    if (justTurnedSoundOn()) return;
+    autoMutedRef.current = false;
+    setMuted((m) => !m);
+  };
 
   const openProfile = (userId: string) => {
     if (onNeedsAccount) onNeedsAccount();
