@@ -10,6 +10,7 @@ import { DesktopColumn } from "@/components/desktop-column";
 import { VideoFeedItem } from "@/components/video-feed-item";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { useTopOffset } from "@/hooks/use-top-offset";
 import { goToUserProfile } from "@/lib/profile-navigation";
 import { type FeedVideo, getFeedVideoById } from "@/services/videos";
 
@@ -44,6 +45,7 @@ export default function WatchVideoScreen() {
   const { palette } = useTheme();
   // Website, wide window: the video sits centred in an upright frame, like on Spotlight.
   const desktop = useIsDesktop();
+  const topOffset = useTopOffset(false);
   // Phones: the space actually left for the video. On the website the top bar takes part of the
   // window, and a video as tall as the window would hide its bottom (the progress line) below it.
   const [areaHeight, setAreaHeight] = useState(0);
@@ -91,14 +93,14 @@ export default function WatchVideoScreen() {
       </DesktopColumn>
       <Pressable
         onPress={() => router.back()}
-        style={[styles.closeButton, desktop && styles.desktopCloseButton]}
+        style={[styles.closeButton, { top: topOffset }, desktop && styles.desktopCloseButton]}
         hitSlop={12}
       >
         <Ionicons name={desktop ? "arrow-back" : "close"} size={28} color={desktop ? palette.text : "#fff"} />
       </Pressable>
       {actorId ? (
         <Pressable
-          style={styles.likerPill}
+          style={[styles.likerPill, { top: topOffset }]}
           onPress={() => {
             // actorId is always someone else - self-notifications are never created.
             goToUserProfile(actorId, null);

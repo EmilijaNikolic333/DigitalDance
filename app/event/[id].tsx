@@ -28,6 +28,7 @@ import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { useTopOffset } from "@/hooks/use-top-offset";
 import { APPLICATION_STATUS_ICON, APPLICATION_STATUS_LABEL, getApplicationStatusColor } from "@/lib/application-status";
 import type { Applicant } from "@/lib/database.types";
 import { isEventPast } from "@/lib/event-dates";
@@ -92,6 +93,7 @@ export default function EventDetailScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Website, wide window: details on the left, date, map and sign-up on the right.
   const desktop = useIsDesktop();
+  const topOffset = useTopOffset(true);
   const followingOrganizer = event?.organizer_id
     ? isFollowingUser(event.organizer_id, serverFollowingOrganizer)
     : false;
@@ -347,10 +349,10 @@ export default function EventDetailScreen() {
           ) : (
             <Ionicons name="calendar" size={48} color="#fff" />
           )}
-          <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
+          <Pressable onPress={() => router.back()} style={[styles.closeButton, { top: topOffset }]} hitSlop={12}>
             <Ionicons name="close" size={22} color={palette.text} />
           </Pressable>
-          <View ref={actionsRef} style={styles.actionRow} collapsable={false}>
+          <View ref={actionsRef} style={[styles.actionRow, { top: topOffset }]} collapsable={false}>
             {!isOwnEvent ? (
               <>
                 <Pressable onPress={handleToggleSave} style={styles.coverActionButton} hitSlop={12}>
@@ -370,7 +372,7 @@ export default function EventDetailScreen() {
             </Pressable>
           </View>
           {actorId ? (
-            <Pressable style={styles.actorPill} onPress={() => goToUserProfile(actorId, currentUserId)}>
+            <Pressable style={[styles.actorPill, { top: topOffset }]} onPress={() => goToUserProfile(actorId, currentUserId)}>
               <Ionicons name={actorIcon ?? "bookmark"} size={16} color={palette.accent} />
               <Avatar url={actorAvatar} size={26} />
               <Text style={styles.actorName} numberOfLines={1}>

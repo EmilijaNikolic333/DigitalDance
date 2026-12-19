@@ -9,6 +9,7 @@ import { DesktopColumn } from "@/components/desktop-column";
 import { VideoFeedItem } from "@/components/video-feed-item";
 import { useTheme } from "@/contexts/theme-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { useTopOffset } from "@/hooks/use-top-offset";
 import { type FeedVideo, getFeedVideoById } from "@/services/videos";
 
 /** Website: height taken by the navigation bar and the space around the video. */
@@ -36,6 +37,7 @@ export default function WatchVideoScreen() {
   const isFocused = useIsFocused();
   // Website, wide window: the video sits centred in an upright frame, like on Spotlight.
   const desktop = useIsDesktop();
+  const topOffset = useTopOffset(false);
   // Phones: the space actually left for the video. On the website the top bar takes part of the
   // window, and a video as tall as the window would hide its bottom (the progress line) below it.
   const [areaHeight, setAreaHeight] = useState(0);
@@ -74,7 +76,7 @@ export default function WatchVideoScreen() {
       </DesktopColumn>
       <Pressable
         onPress={() => router.back()}
-        style={[styles.closeButton, desktop && styles.desktopCloseButton]}
+        style={[styles.closeButton, { top: topOffset }, desktop && styles.desktopCloseButton]}
         hitSlop={12}
       >
         <Ionicons name={desktop ? "arrow-back" : "close"} size={28} color={desktop ? palette.text : "#fff"} />

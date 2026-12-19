@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useFocusEffect, useIsFocused } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -44,9 +44,14 @@ export default function FeedScreen() {
   const [containerHeight, setContainerHeight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
 
+  const loadingRef = useRef(false);
   const load = useCallback(() => {
+    // Already on its way (the mount and the focus below can both ask at once).
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     if (!hasLoadedRef.current) setLoading(true);
     getFeedVideos().then(({ data, error: loadError }) => {
+      loadingRef.current = false;
       setVideos(data);
       setError(loadError ?? null);
       setLoading(false);
@@ -59,6 +64,12 @@ export default function FeedScreen() {
       load();
     }, [load])
   );
+  // Right after logging in, the screen can miss its "focused" event (it is shown while the
+  // login screens are being swapped out), and Spotlight then waited on a black screen until
+  // you left and came back. So it also loads as soon as it appears.
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const loadRecommended = useCallback(async (forceRefresh: boolean) => {
     setRecommendedLoading(true);
