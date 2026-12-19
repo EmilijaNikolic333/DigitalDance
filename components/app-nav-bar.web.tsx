@@ -25,7 +25,9 @@ function goTo(href: Href) {
 }
 
 const LINKS: { href: Href; label: string; icon: IconName; match: (path: string) => boolean }[] = [
-  { href: "/", label: "Spotlight", icon: "play-circle-outline", match: (p) => p === "/" },
+  // "/(tabs)", not "/": "/" also matches the onboarding page, and closing an open event
+  // "back to /" then found nothing to go to.
+  { href: "/(tabs)", label: "Spotlight", icon: "play-circle-outline", match: (p) => p === "/" },
   { href: "/events", label: "Events", icon: "calendar-outline", match: (p) => p.startsWith("/events") || p.startsWith("/event/") },
   { href: "/search", label: "Search", icon: "search-outline", match: (p) => p.startsWith("/search") },
   { href: "/inbox", label: "Inbox", icon: "chatbubbles-outline", match: (p) => p.startsWith("/inbox") || p.startsWith("/chat") },
@@ -48,7 +50,7 @@ export function AppNavBar() {
   }, []);
 
   const logo = (
-    <Pressable onPress={() => goTo("/")} accessibilityRole="link">
+    <Pressable onPress={() => goTo("/(tabs)")} accessibilityRole="link">
       <Image
         source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
         style={desktop ? styles.logo : styles.logoNarrow}
