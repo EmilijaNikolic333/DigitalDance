@@ -3,7 +3,7 @@ import { DarkTheme, DefaultTheme, type Href, router, Stack, ThemeProvider } from
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
-import 'react-native-reanimated';
+import '@/lib/reanimated-setup';
 
 import '@/lib/web-polyfills';
 

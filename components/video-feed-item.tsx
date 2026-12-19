@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEvent } from "expo";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -11,12 +11,13 @@ import { Avatar } from "@/components/avatar";
 import { FollowBadge } from "@/components/follow-badge";
 import { MentionText } from "@/components/mention-text";
 import { ShareToSheet } from "@/components/share-to-sheet";
-import { SongAudio, VIDEO_FILL } from "@/components/song-audio";
+import { VIDEO_FILL } from "@/components/song-audio";
 import { VideoCommentsSheet } from "@/components/video-comments-sheet";
 import { useFollowContext } from "@/contexts/follow-context";
 import { useRepostContext } from "@/contexts/repost-context";
 import { useSavedContext } from "@/contexts/saved-context";
 import { useSongSync } from "@/hooks/use-song-sync";
+import { useSongTrack } from "@/hooks/use-song-track";
 import { toggleFollow } from "@/services/follows";
 import { toggleLike } from "@/services/likes";
 import { toggleRepostVideo } from "@/services/reposted-videos";
@@ -47,7 +48,7 @@ function seekPlayer(player: VideoPlayer, seconds: number) {
 }
 
 /** Players are imperative native objects; their props are set from effects through this helper. */
-function setPlayerMuted(player: VideoPlayer, muted: boolean) {
+function setPlayerMuted(player: { muted: boolean }, muted: boolean) {
   player.muted = muted;
 }
 
@@ -74,6 +75,16 @@ export function VideoFeedItem({
   const [likesCount, setLikesCount] = useState(video.likesCount);
   const [commentsCount, setCommentsCount] = useState(video.commentsCount);
   const [showComments, setShowComments] = useState(initialShowComments ?? false);
+  // Spotlight can show a video before its counts have arrived; take them over when they do.
+  const [shownData, setShownData] = useState(video);
+  if (shownData !== video) {
+    setShownData(video);
+    if (shownData.id === video.id) {
+      setLiked(video.isLiked);
+      setLikesCount(video.likesCount);
+      setCommentsCount(video.commentsCount);
+    }
+  }
   const [showShare, setShowShare] = useState(false);
   const { isVideoReposted, setVideoReposted } = useRepostContext();
   const reposted = isVideoReposted(video.id, video.isReposted);
@@ -100,9 +111,7 @@ export function VideoFeedItem({
   // play/pause state - the original video's own audio stays muted. It
   // restarts every time the video does (useSongSync), so only as much of the song
   // plays as the video lasts; it repeats if the video is longer, as when recording.
-  const songPlayer = useVideoPlayer(video.song_preview_url ?? null, (p) => {
-    p.loop = true;
-  });
+  const songPlayer = useSongTrack(video.song_preview_url ?? null);
 
   useSongSync(player, songPlayer, hasSong);
 
@@ -297,7 +306,6 @@ export function VideoFeedItem({
       <Pressable style={StyleSheet.absoluteFill} onPress={handleVideoPress}>
         <VideoView playsInline player={player} style={VIDEO_FILL} contentFit={contentFit} nativeControls={false} />
       </Pressable>
-      {hasSong ? <SongAudio player={songPlayer} /> : null}
       {showPoster ? (
         <Image source={{ uri: video.thumbnail_url ?? undefined }} style={styles.poster} contentFit={contentFit} pointerEvents="none" />
       ) : null}

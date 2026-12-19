@@ -157,7 +157,45 @@ async function enrichVideos(videos: Video[]): Promise<FeedVideo[]> {
   }));
 }
 
-export async function getFeedVideos(): Promise<{ data: FeedVideo[]; error?: string }> {
+/** Set once the database turns out not to have get_feed_videos (its SQL wasn't run yet). */
+let feedFunctionMissing = false;
+
+/** A video with nothing filled in yet; the real counts follow a moment later. */
+function bareFeedVideo(video: Video): FeedVideo {
+  return {
+    ...video,
+    author: null,
+    likesCount: 0,
+    isLiked: false,
+    commentsCount: 0,
+    isFollowingAuthor: false,
+    isOwnVideo: false,
+    isSaved: false,
+    isReposted: false,
+  };
+}
+
+/**
+ * The Spotlight list. One request to the database function get_feed_videos
+ * (supabase/migrations/20261219000000_feed_function.sql); without it, the separate requests.
+ * `onFirstVideos` (separate requests only) gets the list as soon as it arrives, before the
+ * counts and the author names, so the first video can start loading sooner.
+ */
+export async function getFeedVideos(
+  onFirstVideos?: (videos: FeedVideo[]) => void
+): Promise<{ data: FeedVideo[]; error?: string }> {
+  if (!feedFunctionMissing) {
+    try {
+      const { data, error } = await supabase.rpc("get_feed_videos");
+      if (!error) return { data: (data as FeedVideo[] | null) ?? [] };
+      // PGRST202: no such function. Anything else: try the separate requests once more.
+      if (error.code === "PGRST202") feedFunctionMissing = true;
+      else console.warn("get_feed_videos failed:", error.message);
+    } catch (err) {
+      console.warn("get_feed_videos failed:", err);
+    }
+  }
+
   try {
     // Both at once; blocked people's videos are then left out here instead of in the query.
     const [blockedIds, { data: allVideos, error }] = await Promise.all([
@@ -172,6 +210,7 @@ export async function getFeedVideos(): Promise<{ data: FeedVideo[]; error?: stri
       return { data: [], error: error.message };
     }
 
+    onFirstVideos?.(videos.map(bareFeedVideo));
     return { data: await enrichVideos(videos) };
   } catch (err) {
     console.error("getFeedVideos failed:", err);

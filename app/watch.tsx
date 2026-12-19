@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -36,7 +36,10 @@ export default function WatchVideoScreen() {
   const isFocused = useIsFocused();
   // Website, wide window: the video sits centred in an upright frame, like on Spotlight.
   const desktop = useIsDesktop();
-  const height = desktop ? Math.max(420, windowHeight - WEB_CHROME_HEIGHT) : windowHeight;
+  // Phones: the space actually left for the video. On the website the top bar takes part of the
+  // window, and a video as tall as the window would hide its bottom (the progress line) below it.
+  const [areaHeight, setAreaHeight] = useState(0);
+  const height = desktop ? Math.max(420, windowHeight - WEB_CHROME_HEIGHT) : areaHeight || windowHeight;
   const stageWidth = Math.round((height * 9) / 16);
   const [feedVideo, setFeedVideo] = useState<FeedVideo | null>(null);
   const [loading, setLoading] = useState(!!videoId);
@@ -50,7 +53,10 @@ export default function WatchVideoScreen() {
   }, [videoId]);
 
   return (
-    <View style={desktop ? styles.desktopContainer : styles.container}>
+    <View
+      style={desktop ? styles.desktopContainer : styles.container}
+      onLayout={(e) => setAreaHeight(Math.round(e.nativeEvent.layout.height))}
+    >
       {/* Same light/dark page background as Spotlight. */}
       {desktop ? <LinearGradient colors={palette.gradient} style={StyleSheet.absoluteFill} /> : null}
       <DesktopColumn desktop={desktop} style={[styles.desktopStage, { width: stageWidth, height }]}>

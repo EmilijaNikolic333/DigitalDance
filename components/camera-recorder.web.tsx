@@ -7,7 +7,7 @@
  * used whenever the browser can make it: WebM videos don't play in the iPhone app, so a browser
  * that can only record WebM is told to upload a video instead.
  */
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,

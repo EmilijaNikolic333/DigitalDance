@@ -1,10 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 
-import { SongAudio, VIDEO_FILL } from "@/components/song-audio";
+import { VIDEO_FILL } from "@/components/song-audio";
 import { useSongSync } from "@/hooks/use-song-sync";
+import { useSongTrack } from "@/hooks/use-song-track";
 import type { Song } from "@/services/music";
 
 interface VideoPreviewModalProps {
@@ -26,9 +27,7 @@ export function VideoPreviewModal({ visible, onClose, videoUri, song }: VideoPre
     if (hasSong) p.muted = true;
   });
 
-  const songPlayer = useVideoPlayer(visible && hasSong ? (song?.previewUrl ?? null) : null, (p) => {
-    p.loop = true;
-  });
+  const songPlayer = useSongTrack(visible && hasSong ? (song?.previewUrl ?? null) : null);
 
   useSongSync(player, songPlayer, hasSong);
 
@@ -45,7 +44,6 @@ export function VideoPreviewModal({ visible, onClose, videoUri, song }: VideoPre
     <Modal visible animationType="fade">
       <View style={styles.container}>
         <VideoView playsInline player={player} style={VIDEO_FILL} contentFit="contain" nativeControls={false} />
-        {hasSong ? <SongAudio player={songPlayer} /> : null}
         <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
           <Ionicons name="close" size={28} color="#fff" />
         </Pressable>

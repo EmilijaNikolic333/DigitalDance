@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useIsFocused, useLocalSearchParams } from "expo-router";
@@ -68,7 +68,14 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
 
   const load = useCallback(() => {
     if (!hasLoadedRef.current) setLoading(true);
-    loadFeed().then(({ data, error: loadError }) => {
+    // Nothing on screen yet: show the videos as soon as the list is there; the counts follow.
+    const showFirst = hasLoadedRef.current
+      ? undefined
+      : (first: FeedVideo[]) => {
+          setVideos(first);
+          setLoading(false);
+        };
+    loadFeed(showFirst).then(({ data, error: loadError }) => {
       // A failed refresh keeps the videos already on screen.
       if (loadError && hasLoadedRef.current) return;
       setVideos(data);

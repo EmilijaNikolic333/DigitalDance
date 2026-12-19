@@ -25,9 +25,13 @@ export function getCachedFeed(): FeedVideo[] | null {
   return cached;
 }
 
-export function loadFeed(): Promise<{ data: FeedVideo[]; error?: string }> {
+/**
+ * `onFirstVideos`: the list before its counts, when nothing is on screen yet (see getFeedVideos).
+ * Only the call that started the request gets it.
+ */
+export function loadFeed(onFirstVideos?: (videos: FeedVideo[]) => void): Promise<{ data: FeedVideo[]; error?: string }> {
   if (!inFlight) {
-    const request = getFeedVideos().then((result) => {
+    const request = getFeedVideos(onFirstVideos).then((result) => {
       // A newer request (after logging in or out) replaced this one.
       if (inFlight === request) {
         if (!result.error) cached = result.data;
@@ -43,7 +47,10 @@ export function loadFeed(): Promise<{ data: FeedVideo[]; error?: string }> {
 /** Starts loading Spotlight ahead of time: the list, the first covers and the first video. */
 export function preloadFeed() {
   if (cached) return;
-  loadFeed().then(({ data }) => {
+  let warmed = false;
+  const warm = (data: FeedVideo[]) => {
+    if (warmed) return;
+    warmed = true;
     const covers = data.slice(0, 2).flatMap((v) => (v.thumbnail_url ? [v.thumbnail_url] : []));
     if (covers.length > 0) Image.prefetch(covers);
     const first = data[0]?.video_url;
@@ -53,5 +60,6 @@ export function preloadFeed() {
       warmVideo.muted = true;
       warmVideo.src = first;
     }
-  });
+  };
+  loadFeed(warm).then(({ data }) => warm(data));
 }
