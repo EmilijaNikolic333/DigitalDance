@@ -358,6 +358,15 @@ export function VideoFeedItem({
 
   const progress = player.duration > 0 ? currentTime / player.duration : 0;
 
+  // The icons on the right (about 500 px tall) didn't fit lower videos, e.g. on Spotlight in an
+  // Android phone's browser: the profile picture went past the top edge. Smaller below 700 px.
+  const rail =
+    height >= 700
+      ? { icon: 22, avatar: 46, style: null }
+      : height >= 560
+        ? { icon: 20, avatar: 40, style: { gap: 12, bottom: 100 } }
+        : { icon: 18, avatar: 34, style: { gap: 8, bottom: 88 } };
+
   // Tapping (or clicking) anywhere on the purple line continues the video from that point.
   const [trackWidth, setTrackWidth] = useState(0);
   const trackNode = useRef<unknown>(null);
@@ -419,38 +428,38 @@ export function VideoFeedItem({
         pointerEvents="none"
       />
 
-      <View ref={railRef} style={styles.rightRail} collapsable={false}>
-        <View style={styles.avatarWrap}>
+      <View ref={railRef} style={[styles.rightRail, rail.style]} collapsable={false}>
+        <View style={[styles.avatarWrap, { width: rail.avatar, height: rail.avatar }]}>
           <Pressable
             onPress={() => video.author && openProfile(video.author.id)}
             hitSlop={8}
           >
-            <Avatar url={video.author?.avatar_url} size={46} />
+            <Avatar url={video.author?.avatar_url} size={rail.avatar} />
           </Pressable>
           {video.author && !followingAuthor && !video.isOwnVideo ? (
             <FollowBadge onPress={handleToggleFollow} />
           ) : null}
         </View>
         <View style={styles.statItem}>
-          <Ionicons name="eye" size={22} color="#fff" />
+          <Ionicons name="eye" size={rail.icon} color="#fff" />
           <Text style={styles.statText}>{displayedViews}</Text>
         </View>
         <Pressable style={styles.statItem} onPress={handleToggleLike} hitSlop={8}>
-          <Ionicons name={liked ? "heart" : "heart-outline"} size={22} color={liked ? "#C06BE4" : "#fff"} />
+          <Ionicons name={liked ? "heart" : "heart-outline"} size={rail.icon} color={liked ? "#C06BE4" : "#fff"} />
           <Text style={styles.statText}>{likesCount}</Text>
         </Pressable>
         <Pressable style={styles.statItem} onPress={() => setShowComments(true)} hitSlop={8}>
-          <Ionicons name="chatbubble-ellipses-outline" size={22} color="#fff" />
+          <Ionicons name="chatbubble-ellipses-outline" size={rail.icon} color="#fff" />
           <Text style={styles.statText}>{commentsCount}</Text>
         </Pressable>
         <Pressable style={styles.statItem} onPress={handleToggleSave} hitSlop={8}>
-          <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={22} color={saved ? "#C06BE4" : "#fff"} />
+          <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={rail.icon} color={saved ? "#C06BE4" : "#fff"} />
         </Pressable>
         <Pressable style={styles.statItem} onPress={handleToggleRepost} hitSlop={8}>
-          <Ionicons name="repeat" size={22} color={reposted ? "#C06BE4" : "#fff"} />
+          <Ionicons name="repeat" size={rail.icon} color={reposted ? "#C06BE4" : "#fff"} />
         </Pressable>
         <Pressable style={styles.statItem} onPress={() => (onNeedsAccount ? onNeedsAccount() : setShowShare(true))} hitSlop={8}>
-          <Ionicons name="paper-plane-outline" size={22} color="#fff" />
+          <Ionicons name="paper-plane-outline" size={rail.icon} color="#fff" />
         </Pressable>
       </View>
 

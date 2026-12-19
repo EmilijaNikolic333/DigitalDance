@@ -11,6 +11,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 
@@ -35,7 +36,10 @@ export default function RegisterScreen() {
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const { palette, darkMode } = useTheme();
-  const styles = useMemo(() => createStyles(palette), [palette]);
+  // Short screens (Android phones in a browser, small phones): smaller logo and spacing, so the
+  // whole form fits without looking oversized. Taller screens keep the usual sizes.
+  const compact = useWindowDimensions().height < 760;
+  const styles = useMemo(() => createStyles(palette, compact), [palette, compact]);
 
   const handleRegister = async () => {
     setError(null);
@@ -199,18 +203,18 @@ export default function RegisterScreen() {
   );
 }
 
-function createStyles(p: Palette) {
+function createStyles(p: Palette, compact: boolean) {
   return StyleSheet.create({
     flex: { flex: 1 },
     background: { flex: 1 },
-    scrollContent: { flexGrow: 1, justifyContent: "center", padding: 28 },
+    scrollContent: { flexGrow: 1, justifyContent: "center", padding: compact ? 20 : 28 },
     logo: {
       width: "100%",
-      height: 110,
-      marginBottom: 8,
+      height: compact ? 76 : 110,
+      marginBottom: compact ? 4 : 8,
     },
-    title: { fontSize: 28, fontWeight: "700", color: p.text, marginBottom: 4 },
-    subtitle: { fontSize: 14, color: p.accent, marginBottom: 24 },
+    title: { fontSize: compact ? 24 : 28, fontWeight: "700", color: p.text, marginBottom: 4 },
+    subtitle: { fontSize: 14, color: p.accent, marginBottom: compact ? 16 : 24 },
     roleLabel: { fontSize: 13, fontWeight: "700", color: p.text, marginBottom: 8 },
     roleRow: { flexDirection: "row", gap: 20, marginBottom: 16 },
     roleOption: { flexDirection: "row", alignItems: "center", gap: 8 },

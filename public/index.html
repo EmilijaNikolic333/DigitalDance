@@ -33,6 +33,12 @@
       body {
         height: 100%;
       }
+      /* Phone browsers (Chrome on Android most of all) may enlarge text on their own: keep the
+         sizes the pages were made with. */
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;

@@ -19,7 +19,9 @@ export default function WebOnboardingScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   const desktop = useIsDesktop();
   const { height } = useWindowDimensions();
-  const dancerHeight = desktop ? Math.min(620, Math.max(360, height - 120)) : 380;
+  // Phones: the dancer takes what is left after the logo, the text and the buttons (an Android
+  // phone's browser leaves less height than an iPhone), between 150 and 380.
+  const dancerHeight = desktop ? Math.min(620, Math.max(360, height - 120)) : Math.max(150, Math.min(380, height - 470));
 
   // Plain log in / sign up: land on the profile, not on an event picked earlier.
   const goTo = (path: "/(auth)/register" | "/(auth)/login") => {
