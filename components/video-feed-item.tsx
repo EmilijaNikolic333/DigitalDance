@@ -140,7 +140,12 @@ export function VideoFeedItem({
     if (active) setDisplayedViews((v) => v + 1);
   }
 
+  /** Paused by a tap: then the video isn't started again on its own. */
+  const pausedByTapRef = useRef(false);
+  const retriedRef = useRef(false);
+
   useEffect(() => {
+    pausedByTapRef.current = false;
     if (active) {
       player.play();
       if (hasSong) songPlayer.play();
@@ -152,6 +157,7 @@ export function VideoFeedItem({
   }, [active, player, songPlayer, hasSong, video.id]);
 
   const togglePlayback = () => {
+    pausedByTapRef.current = player.playing;
     if (player.playing) {
       player.pause();
       if (hasSong) songPlayer.pause();
@@ -160,6 +166,20 @@ export function VideoFeedItem({
       if (hasSong) songPlayer.play();
     }
   };
+
+  // Opened for the first time, the phone may get "play" before the video can play and ignore it
+  // (it then only started after leaving Spotlight and coming back). So once the video is ready it
+  // is started again, and a video that failed to load is loaded once more.
+  useEffect(() => {
+    if (!active || pausedByTapRef.current) return;
+    if (status === "readyToPlay" && !player.playing) {
+      player.play();
+      if (hasSong) songPlayer.play();
+    } else if (status === "error" && !retriedRef.current) {
+      retriedRef.current = true;
+      player.replaceAsync(video.video_url).then(() => player.play()).catch(() => {});
+    }
+  }, [status, active, player, songPlayer, hasSong, video.video_url]);
 
   // `muted` is the source of truth; it's pushed to whichever player carries the sound
   // (the song, or the video's own audio when there's no song).
