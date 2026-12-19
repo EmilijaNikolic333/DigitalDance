@@ -15,6 +15,15 @@ import { setNavigationTarget } from "@/lib/tour-navigation";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
+/**
+ * Goes to a main page from anywhere. An event, a profile, a chat or a video opens as a separate
+ * screen over the main pages; plain navigate changed the page underneath while that screen
+ * stayed on top. dismissTo closes those screens first.
+ */
+function goTo(href: Href) {
+  router.dismissTo(href);
+}
+
 const LINKS: { href: Href; label: string; icon: IconName; match: (path: string) => boolean }[] = [
   { href: "/", label: "Spotlight", icon: "play-circle-outline", match: (p) => p === "/" },
   { href: "/events", label: "Events", icon: "calendar-outline", match: (p) => p.startsWith("/events") || p.startsWith("/event/") },
@@ -39,7 +48,7 @@ export function AppNavBar() {
   }, []);
 
   const logo = (
-    <Pressable onPress={() => router.navigate("/")} accessibilityRole="link">
+    <Pressable onPress={() => goTo("/")} accessibilityRole="link">
       <Image
         source={darkMode ? require("@/assets/images/icon-dark.png") : require("@/assets/images/icon.png")}
         style={desktop ? styles.logo : styles.logoNarrow}
@@ -62,7 +71,7 @@ export function AppNavBar() {
               label: link.label,
               icon: link.icon,
               active: link.match(pathname),
-              onPress: () => router.navigate(link.href),
+              onPress: () => goTo(link.href),
             })),
             { label: "Log out", icon: "log-out-outline" as const, onPress: confirmLogout },
           ]}
@@ -83,7 +92,7 @@ export function AppNavBar() {
               <Pressable
                 key={link.label}
                 style={[styles.link, active && styles.linkActive]}
-                onPress={() => router.navigate(link.href)}
+                onPress={() => goTo(link.href)}
                 accessibilityRole="link"
               >
                 <Ionicons name={link.icon} size={18} color={active ? palette.selectedText : palette.text} />

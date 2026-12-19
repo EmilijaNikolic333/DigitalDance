@@ -76,17 +76,23 @@ export function VideoFeedItem({
   const [likesCount, setLikesCount] = useState(video.likesCount);
   const [commentsCount, setCommentsCount] = useState(video.commentsCount);
   const [showComments, setShowComments] = useState(initialShowComments ?? false);
+  const [showShare, setShowShare] = useState(false);
   // Spotlight can show a video before its counts have arrived; take them over when they do.
+  // On the website the same item also moves on to the next video (see spotlight-web.tsx):
+  // then everything shown starts over for it.
   const [shownData, setShownData] = useState(video);
   if (shownData !== video) {
     setShownData(video);
-    if (shownData.id === video.id) {
-      setLiked(video.isLiked);
-      setLikesCount(video.likesCount);
-      setCommentsCount(video.commentsCount);
+    setLiked(video.isLiked);
+    setLikesCount(video.likesCount);
+    setCommentsCount(video.commentsCount);
+    if (shownData.id !== video.id) {
+      setDisplayedViews(video.views_count);
+      setExpanded(false);
+      setShowComments(false);
+      setShowShare(false);
     }
   }
-  const [showShare, setShowShare] = useState(false);
   const { isVideoReposted, setVideoReposted } = useRepostContext();
   const reposted = isVideoReposted(video.id, video.isReposted);
   const { isVideoSaved, setVideoSaved } = useSavedContext();
@@ -126,8 +132,9 @@ export function VideoFeedItem({
   const { status } = useEvent(player, "statusChange", { status: player.status });
   // Website: the cover is shown until the video's first frame is ready, with a spinner while it
   // loads, instead of a black box. The phone app already shows the first frame quickly.
-  const [frameShown, setFrameShown] = useState(false);
-  if (!frameShown && (isPlaying || currentTime > 0)) setFrameShown(true);
+  const [frameShownFor, setFrameShownFor] = useState<string | null>(null);
+  const frameShown = frameShownFor === video.id;
+  if (!frameShown && status !== "loading" && (isPlaying || currentTime > 0)) setFrameShownFor(video.id);
   const showPoster = Platform.OS === "web" && !frameShown && !!video.thumbnail_url;
   const loadingVideo = Platform.OS === "web" && status === "loading";
 
@@ -147,6 +154,7 @@ export function VideoFeedItem({
 
   useEffect(() => {
     pausedByTapRef.current = false;
+    retriedRef.current = false;
     if (active) {
       player.play();
       if (hasSong) songPlayer.play();
@@ -183,6 +191,21 @@ export function VideoFeedItem({
     }
   }, [status, active, player, songPlayer, hasSong, video.video_url]);
 
+  // Website: one player plays one video after another (spotlight-web.tsx). Each new source
+  // loads (sometimes twice: React sets the address once more), and loading stops playback
+  // without any status change; so the video is started again whenever a load begins.
+  const activeRef = useRef(active);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const subscription = player.addListener("sourceChange", () => {
+      if (activeRef.current && !pausedByTapRef.current) player.play();
+    });
+    return () => subscription.remove();
+  }, [player]);
+
   // Website on a phone: a browser refuses to start a video with sound before the page was
   // touched (laptops usually allow it). A video without a chosen song then plays without sound
   // for now, and its sound comes on with the first touch anywhere, as on TikTok or Instagram.
@@ -216,8 +239,11 @@ export function VideoFeedItem({
 
   // `muted` is the source of truth; it's pushed to whichever player carries the sound
   // (the song, or the video's own audio when there's no song).
+  // The video's own sound stays off under a song; set again for every video, because on the
+  // website one player plays them one after another.
   useEffect(() => {
-    setPlayerMuted(hasSong ? songPlayer : player, muted);
+    setPlayerMuted(player, hasSong || muted);
+    if (hasSong) setPlayerMuted(songPlayer, muted);
   }, [muted, hasSong, player, songPlayer]);
 
   const toggleMute = () => {

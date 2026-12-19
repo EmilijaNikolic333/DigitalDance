@@ -261,9 +261,10 @@ export function SpotlightWeb({ visitor = false }: { visitor?: boolean }) {
     body = (
       <View style={[styles.stageRow, showButtons && styles.stageRowWithButtons]}>
         <View ref={(el) => setStage(el as unknown as HTMLElement | null)} style={[styles.stage, { width: videoWidth, height: videoHeight }]}>
-          {/* Keyed by id: each video gets a fresh player, and the previous one is released. */}
+          {/* Not keyed by id: one player and one <video> play every video in turn. Phone
+              browsers allow sound only on a page element that was started by a tap; a new element
+              for every video stayed silent (or stuck) until it was tapped again. */}
           <VideoFeedItem
-            key={video.id}
             video={video}
             height={videoHeight}
             active={isFocused}
