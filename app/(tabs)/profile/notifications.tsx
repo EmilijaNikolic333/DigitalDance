@@ -12,7 +12,7 @@ import { supabase } from "@/lib/supabase";
 import { getApplicantById } from "@/services/applications";
 import { getEventById } from "@/services/events";
 import { getMessageById } from "@/services/messages";
-import { getNotifications, markNotificationAsRead } from "@/services/notifications";
+import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from "@/services/notifications";
 import { getProfileById } from "@/services/profiles";
 import { getVideoById } from "@/services/videos";
 import { WEB_PAGE_CONTENT } from "@/lib/desktop-styles";
@@ -64,6 +64,12 @@ export default function NotificationsScreen() {
       load();
     }, [load])
   );
+
+  const hasUnread = notifications.some((n) => !n.is_read);
+  const markAllRead = () => {
+    setNotifications((current) => current.map((n) => (n.is_read ? n : { ...n, is_read: true })));
+    markAllNotificationsAsRead();
+  };
 
   const handlePress = async (notification: Notification) => {
     if (!notification.is_read) {
@@ -209,7 +215,15 @@ export default function NotificationsScreen() {
         <Pressable onPress={() => router.back()} style={styles.closeButton} hitSlop={12}>
           <Ionicons name="close" size={26} color={palette.text} />
         </Pressable>
-        <Text style={styles.title}>Notifications</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>Notifications</Text>
+          {hasUnread ? (
+            <Pressable onPress={markAllRead} style={styles.markAllButton} hitSlop={8} accessibilityRole="button">
+              <Ionicons name="checkmark-done" size={16} color={palette.raisedText} />
+              <Text style={styles.markAllText}>Mark all as read</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       {loading ? (
@@ -263,6 +277,19 @@ function createStyles(p: Palette) {
     header: { paddingHorizontal: 24, paddingTop: 60, paddingBottom: 16 },
     closeButton: { position: "absolute", top: 16, left: 16, zIndex: 1 },
     title: { fontSize: 22, fontWeight: "700", color: p.text },
+    titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+    markAllButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingVertical: 7,
+      paddingHorizontal: 12,
+      borderRadius: 16,
+      backgroundColor: p.raisedCard,
+      borderWidth: 1,
+      borderColor: p.raisedCardBorder,
+    },
+    markAllText: { fontSize: 12, fontWeight: "700", color: p.raisedText },
     centered: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
     emptyText: { fontSize: 14, color: p.text, textAlign: "center" },
     retryButton: {

@@ -49,6 +49,21 @@ export async function markNotificationAsRead(id: string) {
   return supabase.from("notifications").update({ is_read: true }).eq("id", id);
 }
 
+/** Marks every unread notification of the logged-in person as read (the bell's "Mark all as read"). */
+export async function markAllNotificationsAsRead() {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) return;
+  const { error } = await supabase
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("user_id", userId)
+    .eq("is_read", false);
+  if (error) console.warn("markAllNotificationsAsRead failed:", error.message);
+}
+
 /** Creates a notification for `targetUserId`, unless it would be a self-notification. */
 export async function notifyUser(
   targetUserId: string,

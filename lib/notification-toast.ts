@@ -10,6 +10,17 @@ export interface NotificationToastData {
 }
 
 let current: NotificationToastData | null = null;
+
+/** The person whose chat is open on screen: their new messages appear there, not as a pop-up. */
+let openChatUserId: string | null = null;
+
+export function setOpenChat(userId: string | null) {
+  openChatUserId = userId;
+}
+
+export function getOpenChat(): string | null {
+  return openChatUserId;
+}
 const listeners = new Set<() => void>();
 
 function emit() {

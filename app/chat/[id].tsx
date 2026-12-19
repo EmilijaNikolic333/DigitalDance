@@ -24,7 +24,8 @@ import { useTheme } from "@/contexts/theme-context";
 import { LIMITS } from "@/lib/field-limits";
 import type { Gif, Profile } from "@/lib/database.types";
 import { goToUserProfile } from "@/lib/profile-navigation";
-import { supabase } from "@/lib/supabase";
+import { setOpenChat } from "@/lib/notification-toast";
+import { createChannel, supabase } from "@/lib/supabase";
 import type { Palette } from "@/lib/theme";
 import { isBlockedEitherWay } from "@/services/blocks";
 import { type ConversationMessage, getConversation, markMessagesAsRead, sendMessage } from "@/services/messages";
@@ -78,6 +79,38 @@ export default function ChatScreen() {
         markMessagesAsRead(id);
       }
     );
+  }, [id]);
+
+  // New messages from this person show up right away. Every message also creates a
+  // "new_message" notification, and the notifications table is live (realtime), so the chat
+  // listens for those and loads the conversation again.
+  useEffect(() => {
+    setOpenChat(id);
+    let channel: ReturnType<typeof createChannel> | null = null;
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data }) => {
+      const me = data.session?.user?.id;
+      if (!me || cancelled) return;
+      channel = createChannel(`chat-${id}-${me}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${me}` },
+          (payload) => {
+            if ((payload.new as { type?: string }).type !== "new_message") return;
+            getConversation(id).then(({ data: latest, error }) => {
+              if (cancelled || error) return;
+              setMessages(latest);
+              markMessagesAsRead(id);
+            });
+          }
+        )
+        .subscribe();
+    });
+    return () => {
+      cancelled = true;
+      setOpenChat(null);
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [id]);
 
   const send = async (content: string, gif?: Gif) => {

@@ -56,8 +56,12 @@ export async function signIn(emailOrUsername: string, password: string): Promise
   return { error: sessionError?.message };
 }
 
+/**
+ * Logs out on this device only. Supabase's default ("global") ended the session on every
+ * device: logging out on the phone also logged you out on the laptop, and the other way round.
+ */
 export function signOut() {
-  return supabase.auth.signOut();
+  return supabase.auth.signOut({ scope: "local" });
 }
 
 export function changePassword(newPassword: string) {

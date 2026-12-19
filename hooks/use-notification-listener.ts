@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 
 import type { NotificationType } from "@/lib/database.types";
-import { showNotificationToast } from "@/lib/notification-toast";
+import { getOpenChat, showNotificationToast } from "@/lib/notification-toast";
 import { createChannel, supabase } from "@/lib/supabase";
 import { requestNotificationPermissions, showLocalNotification } from "@/services/local-notifications";
+import { getMessageById } from "@/services/messages";
+import { markNotificationAsRead } from "@/services/notifications";
 
 /**
  * Watches the notifications table in realtime and surfaces new rows as device notifications.
@@ -30,12 +32,28 @@ export function useNotificationListener(userId: string | null) {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
         (payload) => {
-          const row = payload.new as { id: string; message: string | null; type: NotificationType | null };
+          const row = payload.new as {
+            id: string;
+            message: string | null;
+            type: NotificationType | null;
+            reference_id: string | null;
+          };
           const message = row.message || "You have a new notification";
           // On screen: a pop-up at the top of the open page, with a short sound
           // (NotificationToast). Not on screen: the phone's or browser's own notification.
-          if (isOnScreen()) showNotificationToast({ id: row.id, type: row.type, message });
-          else showLocalNotification("DigitalDance", message, { notificationId: row.id });
+          if (!isOnScreen()) {
+            showLocalNotification("DigitalDance", message, { notificationId: row.id });
+            return;
+          }
+          const toast = () => showNotificationToast({ id: row.id, type: row.type, message });
+          const openChat = getOpenChat();
+          if (row.type !== "new_message" || !openChat || !row.reference_id) return toast();
+          // A message in the chat that is open: it shows up there (chat/[id].tsx), so no pop-up,
+          // and it is already seen.
+          getMessageById(row.reference_id).then((m) => {
+            if (m?.sender_id === openChat) markNotificationAsRead(row.id);
+            else toast();
+          });
         }
       )
       .subscribe();
