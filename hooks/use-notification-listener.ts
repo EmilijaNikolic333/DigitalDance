@@ -1,7 +1,10 @@
 import { router } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { useEffect } from "react";
+import { AppState, Platform } from "react-native";
 
+import type { NotificationType } from "@/lib/database.types";
+import { showNotificationToast } from "@/lib/notification-toast";
 import { createChannel, supabase } from "@/lib/supabase";
 import { requestNotificationPermissions, showLocalNotification } from "@/services/local-notifications";
 
@@ -10,6 +13,12 @@ import { requestNotificationPermissions, showLocalNotification } from "@/service
  * This only fires while the app is running (foreground or backgrounded, not fully killed) -
  * there's no real push set up.
  */
+/** Whether the app (or the website's tab) is what the person is looking at right now. */
+function isOnScreen(): boolean {
+  if (Platform.OS === "web") return typeof document === "undefined" || document.visibilityState === "visible";
+  return AppState.currentState === "active";
+}
+
 export function useNotificationListener(userId: string | null) {
   useEffect(() => {
     if (!userId) return;
@@ -21,10 +30,12 @@ export function useNotificationListener(userId: string | null) {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
         (payload) => {
-          const row = payload.new as { id: string; message: string | null };
-          showLocalNotification("DigitalDance", row.message || "You have a new notification", {
-            notificationId: row.id,
-          });
+          const row = payload.new as { id: string; message: string | null; type: NotificationType | null };
+          const message = row.message || "You have a new notification";
+          // On screen: a pop-up at the top of the open page, with a short sound
+          // (NotificationToast). Not on screen: the phone's or browser's own notification.
+          if (isOnScreen()) showNotificationToast({ id: row.id, type: row.type, message });
+          else showLocalNotification("DigitalDance", message, { notificationId: row.id });
         }
       )
       .subscribe();

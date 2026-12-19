@@ -8,6 +8,7 @@ import '@/lib/reanimated-setup';
 import '@/lib/web-polyfills';
 
 import { BiometricLock } from '@/components/biometric-lock';
+import { NotificationToast } from '@/components/notification-toast';
 import { WebFrame } from '@/components/web-frame';
 import { FollowProvider } from '@/contexts/follow-context';
 import { RepostProvider } from '@/contexts/repost-context';
@@ -122,6 +123,7 @@ function RootLayoutContent() {
               <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
             </Stack>
             </WebFrame>
+            {session ? <NotificationToast /> : null}
             <StatusBar style="auto" />
           </FollowProvider>
         </RepostProvider>
