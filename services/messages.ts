@@ -8,6 +8,8 @@ export interface ConversationSummary {
   lastMessage: string;
   lastMessageAt: string;
   isMine: boolean;
+  /** Messages from them that haven't been opened yet. */
+  unreadCount: number;
 }
 
 export type SharedVideoPreview = Pick<Video, "id" | "video_url" | "thumbnail_url" | "description">;
@@ -58,10 +60,14 @@ export async function getConversations(): Promise<{ data: ConversationSummary[];
 
     // Messages are sorted newest first, so the first message seen per partner is their latest.
     const latestByPartner = new Map<string, Message>();
+    const unreadByPartner = new Map<string, number>();
     for (const message of messages as Message[]) {
       const partnerId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
       if (!latestByPartner.has(partnerId)) {
         latestByPartner.set(partnerId, message);
+      }
+      if (message.receiver_id === user.id && !message.read_at) {
+        unreadByPartner.set(partnerId, (unreadByPartner.get(partnerId) ?? 0) + 1);
       }
     }
 
@@ -91,6 +97,7 @@ export async function getConversations(): Promise<{ data: ConversationSummary[];
           lastMessage,
           lastMessageAt: message.sent_at,
           isMine: message.sender_id === user.id,
+          unreadCount: unreadByPartner.get(partnerId) ?? 0,
         };
       }),
     };
